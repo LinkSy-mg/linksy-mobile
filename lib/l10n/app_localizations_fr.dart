@@ -125,6 +125,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'La localisation est désactivée dans Linksy sur ce téléphone';
 
   @override
+  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+
+  @override
   String get ctlYourComputer => 'votre ordinateur';
 
   @override
@@ -1284,6 +1287,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsLocatePermission =>
       'Linksy a besoin de l’autorisation de localisation pour cela.';
+
+  @override
+  String get settingsTexts => 'Texts on computers';
+
+  @override
+  String get settingsTextsCaption =>
+      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+
+  @override
+  String get settingsTextsPermission =>
+      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
 
   @override
   String get settingsPhotoFolder => 'Dossier photos';

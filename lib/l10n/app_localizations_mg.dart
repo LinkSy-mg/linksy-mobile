@@ -123,6 +123,9 @@ class AppLocalizationsMg extends AppLocalizations {
       'Maty ao amin\'i Linksy amin\'ity finday ity ny fitadiavana toerana';
 
   @override
+  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+
+  @override
   String get ctlYourComputer => 'ny solosainao';
 
   @override
@@ -1281,6 +1284,17 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get settingsLocatePermission =>
       'Mila alalana hahafantatra ny toerana i Linksy amin\'ity.';
+
+  @override
+  String get settingsTexts => 'Texts on computers';
+
+  @override
+  String get settingsTextsCaption =>
+      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+
+  @override
+  String get settingsTextsPermission =>
+      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
 
   @override
   String get settingsPhotoFolder => 'Lahatahiry sary';

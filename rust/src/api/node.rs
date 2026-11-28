@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use flutter_rust_bridge::frb;
-use linksy_core::{Battery, CallState, Config, ConversationMessage, DeviceKind, Error, Fingerprint, MediaCommand, Node, RemoteNotification, SessionKind, Settings, Uuid};
+use linksy_core::{Battery, CallState, Config, ConversationMessage, DeviceKind, Error, Fingerprint, MediaCommand, Node, RemoteNotification, SessionKind, Settings, SmsMessage, SmsThread, Uuid};
 use linksy_core::{AppInfo, AppProbe, AppSend, Event, Link, TerminalOpen};
 use tokio::runtime::Runtime;
 use tokio::sync::broadcast::error::RecvError;
@@ -635,6 +635,37 @@ impl LinksyNode {
         let id = fingerprint(&id)?;
         let node = self.node.clone();
         run(async move { node.refuse_location(&id, &reason).await }).await
+    }
+
+    /// Answers `sms_list_threads`. `threads_json`: a JSON array of `SmsThread`.
+    pub async fn sms_threads(&self, id: String, threads_json: String) -> Result<(), String> {
+        let id = fingerprint(&id)?;
+        let threads: Vec<SmsThread> = serde_json::from_str(&threads_json).map_err(|e| format!("other:{e}"))?;
+        let node = self.node.clone();
+        run(async move { node.sms_threads(&id, threads).await }).await
+    }
+
+    /// Answers `sms_list_messages`. `messages_json`: a JSON array of `SmsMessage`, newest first.
+    pub async fn sms_messages(&self, id: String, thread: String, messages_json: String, more: bool) -> Result<(), String> {
+        let id = fingerprint(&id)?;
+        let messages: Vec<SmsMessage> = serde_json::from_str(&messages_json).map_err(|e| format!("other:{e}"))?;
+        let node = self.node.clone();
+        run(async move { node.sms_messages(&id, &thread, messages, more).await }).await
+    }
+
+    /// Pushes one message that came in or went out. `message_json`: an `SmsMessage`.
+    pub async fn sms_message(&self, id: String, thread: String, message_json: String) -> Result<(), String> {
+        let id = fingerprint(&id)?;
+        let message: SmsMessage = serde_json::from_str(&message_json).map_err(|e| format!("other:{e}"))?;
+        let node = self.node.clone();
+        run(async move { node.sms_message(&id, &thread, message).await }).await
+    }
+
+    /// Answers `sms_send` with how it went.
+    pub async fn sms_sent(&self, id: String, client_id: String, ok: bool, error: Option<String>) -> Result<(), String> {
+        let id = fingerprint(&id)?;
+        let node = self.node.clone();
+        run(async move { node.sms_sent(&id, &client_id, ok, error.as_deref()).await }).await
     }
 
     /// Everything allowed from away for this device (screens, camera, files…).

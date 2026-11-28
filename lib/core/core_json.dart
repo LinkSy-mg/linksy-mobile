@@ -284,6 +284,22 @@ LinksyEvent? eventFromJson(Json j) {
       id: j['id'] as String,
       reason: j['reason'] as String?,
     ),
+    'sms_list_threads' => SmsListThreadsRequested(
+      from: device('from'),
+      limit: _int(j['limit']),
+    ),
+    'sms_list_messages' => SmsListMessagesRequested(
+      from: device('from'),
+      thread: j['thread'] as String? ?? '',
+      beforeMs: (j['before_ms'] as num?)?.toInt(),
+      limit: _int(j['limit']),
+    ),
+    'sms_send' => SmsSendRequested(
+      from: device('from'),
+      clientId: j['client_id'] as String? ?? '',
+      to: (j['to'] as List? ?? const []).cast<String>(),
+      text: j['text'] as String? ?? '',
+    ),
     'clipboard_watch' => ClipboardWatchChanged(
       from: device('from'),
       on: j['on'] as bool? ?? false,

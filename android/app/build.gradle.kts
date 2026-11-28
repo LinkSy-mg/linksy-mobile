@@ -48,6 +48,20 @@ android {
         }
     }
 
+    // Two builds of the same app (same package, so one installs over the other and keeps its
+    // pairings): "normal", and "sms", which also asks for the SMS permissions so a computer
+    // can read and send texts. Kept apart because those permissions get an install blocked
+    // by Play Protect in some countries. Build with `flutter build apk --flavor sms`; the app
+    // finds out which one it is from its manifest (Sms.declared).
+    flavorDimensions += "variant"
+    productFlavors {
+        create("normal") { dimension = "variant" }
+        create("sms") {
+            dimension = "variant"
+            versionNameSuffix = "-sms"
+        }
+    }
+
     packaging {
         // Compress native libraries inside the APK: sideloaded builds care
         // more about download size than install time.

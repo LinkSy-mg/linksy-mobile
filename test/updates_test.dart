@@ -66,6 +66,25 @@ void main() {
     expect(r.apkName('arm64-v8a'), 'linksy-0.2.4-arm64.apk');
     expect(r.apkName('armeabi-v7a'), 'linksy-0.2.4.apk');
     expect(r.apkName(null), 'linksy-0.2.4.apk');
+    // The "sms" build asks for its own files, and falls back to the normal ones when the
+    // release has none
+    expect(r.apkName('arm64-v8a', sms: true), 'linksy-0.2.4-arm64.apk');
+    final withSms = AppRelease(
+      version: '0.2.4',
+      page: '',
+      notes: '',
+      assets: {
+        ...r.assets,
+        'linksy-0.2.4-sms.apk': 'https://x/sms',
+        'linksy-0.2.4-sms-arm64.apk': 'https://x/sms-arm64',
+      },
+    );
+    expect(
+      withSms.apkName('arm64-v8a', sms: true),
+      'linksy-0.2.4-sms-arm64.apk',
+    );
+    expect(withSms.apkName('armeabi-v7a', sms: true), 'linksy-0.2.4-sms.apk');
+    expect(withSms.apkName('arm64-v8a'), 'linksy-0.2.4-arm64.apk');
   });
 
   test('versions compare by number', () {

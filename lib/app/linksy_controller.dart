@@ -156,6 +156,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   final Map<String, (String, int, bool)> _imports = {};
   bool _importing = false;
   Timer? _importTimer;
+  StreamSubscription<({String thread, String message})>? _smsSub;
   StreamSubscription<String>? _callSub;
   StreamSubscription<Map<String, Object?>>? _noticeSub;
   StreamSubscription<(String, bool)>? _noticeGoneSub;
@@ -523,6 +524,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     settings = await node.settings();
     notifyListeners();
     _batterySub = LinksyPlatform.batteryChanges.listen(_onBattery);
+    _smsSub = LinksyPlatform.smsReceived.listen(_onSmsReceived);
     _callSub = LinksyPlatform.callStates.listen(_onCall);
     _noticeSub = LinksyPlatform.phoneNotifications.listen(_onPhoneNotification);
     _preflightSub = node.preflightCalls.listen(_onPreflight);
@@ -1128,6 +1130,74 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
       status: refused == null ? ActivityStatus.done : ActivityStatus.declined,
       text: refused,
     );
+  }
+
+  // Texting from a computer (§4.5): the phone's own SMS database, behind a
+  // switch since it needs the SMS permissions (proof of concept build).
+
+  /// This is the "sms" build (it asks for the SMS permissions).
+  bool smsBuild = false;
+
+  bool get textable => smsBuild && prefs['sms'] == 'on';
+
+  Future<bool> setTextable(bool on) async {
+    if (on && !await LinksyPlatform.requestPermission('sms')) return false;
+    await _setPref('sms', on ? 'on' : null);
+    return true;
+  }
+
+  Future<void> _onSmsThreads(DeviceInfo from, int limit) async {
+    final json = textable ? await LinksyPlatform.smsThreads(limit) : '[]';
+    await node.smsThreads(from.id, json).catchError((Object _) {});
+  }
+
+  Future<void> _onSmsMessages(
+    DeviceInfo from,
+    String thread,
+    int? beforeMs,
+    int limit,
+  ) async {
+    final r = textable
+        ? await LinksyPlatform.smsMessages(thread, beforeMs, limit)
+        : (messages: '[]', more: false);
+    await node
+        .smsMessages(from.id, thread, r.messages, more: r.more)
+        .catchError((Object _) {});
+  }
+
+  Future<void> _onSmsSend(
+    DeviceInfo from,
+    String clientId,
+    List<String> to,
+    String text,
+  ) async {
+    if (!textable) {
+      await node
+          .smsSent(from.id, clientId, ok: false, error: tr.ctlTextsOff)
+          .catchError((Object _) {});
+      return;
+    }
+    final r = await LinksyPlatform.smsSend(to, text);
+    await node
+        .smsSent(from.id, clientId, ok: r.ok, error: r.error)
+        .catchError((Object _) {});
+    // The sent text also goes out as news, to every connected computer.
+    if (r.ok && r.thread != null && r.message != null) {
+      _pushSms(r.thread!, r.message!);
+    }
+  }
+
+  void _onSmsReceived(({String thread, String message}) sms) {
+    if (textable) _pushSms(sms.thread, sms.message);
+  }
+
+  void _pushSms(String thread, String message) {
+    // Every connected computer (their feature lists don't carry `sms`: it's the phone's).
+    for (final v in devices.where(
+      (v) => v.connected && v.device.kind != DeviceKind.phone,
+    )) {
+      node.smsMessage(v.device.id, thread, message).catchError((Object _) {});
+    }
   }
 
   // Away from home (§4.13).
@@ -2591,6 +2661,22 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         _plugged[from.id] = phones;
         unawaited(_readUsbHost());
         notifyListeners();
+      case SmsListThreadsRequested(:final from, :final limit):
+        _onSmsThreads(from, limit);
+      case SmsListMessagesRequested(
+        :final from,
+        :final thread,
+        :final beforeMs,
+        :final limit,
+      ):
+        _onSmsMessages(from, thread, beforeMs, limit);
+      case SmsSendRequested(
+        :final from,
+        :final clientId,
+        :final to,
+        :final text,
+      ):
+        _onSmsSend(from, clientId, to, text);
       case ClipboardFileReceived(:final from, :final path):
         _onClipboardFile(from, path);
       case ClipboardWatchChanged():
@@ -3746,6 +3832,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     }
     _sub?.cancel();
     _batterySub?.cancel();
+    _smsSub?.cancel();
     _callSub?.cancel();
     _noticeSub?.cancel();
     _preflightSub?.cancel();

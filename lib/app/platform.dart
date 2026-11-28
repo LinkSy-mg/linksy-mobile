@@ -41,6 +41,8 @@ abstract final class LinksyPlatform {
   static final _scannerErrors = StreamController<String>.broadcast();
   static final _shares = StreamController<SharedIn>.broadcast();
   static final _batteries = StreamController<Battery>.broadcast();
+  static final _smsReceived =
+      StreamController<({String thread, String message})>.broadcast();
   static final _callStates = StreamController<String>.broadcast();
   static final _phoneNotifications =
       StreamController<Map<String, Object?>>.broadcast();
@@ -103,6 +105,12 @@ abstract final class LinksyPlatform {
         case 'share':
           final share = _shared(call.arguments);
           if (share != null) _shares.add(share);
+        case 'smsReceived':
+          final a = call.arguments as Map;
+          _smsReceived.add((
+            thread: a['thread'] as String,
+            message: a['message'] as String,
+          ));
         case 'callState' when call.arguments is String:
           _callStates.add(call.arguments as String);
         case 'phoneNotification' when call.arguments is Map:
@@ -283,6 +291,51 @@ abstract final class LinksyPlatform {
     'title': title,
     'progress': progress,
   });
+
+  /// Texts that arrive on this phone: the thread id and an `SmsMessage` as JSON.
+  static Stream<({String thread, String message})> get smsReceived {
+    _listen();
+    return _smsReceived.stream;
+  }
+
+  /// Is this the "sms" build, the one that asks for the SMS permissions?
+  static Future<bool> smsBuild() async =>
+      await _call<bool>('smsBuild') ?? false;
+
+  /// The phone's conversations as a JSON array of `SmsThread`, newest first.
+  static Future<String> smsThreads(int limit) async =>
+      await _call<String>('smsThreads', {'limit': limit}) ?? '[]';
+
+  /// One conversation's messages as a JSON array of `SmsMessage`, newest
+  /// first, and whether older ones exist.
+  static Future<({String messages, bool more})> smsMessages(
+    String thread,
+    int? beforeMs,
+    int limit,
+  ) async {
+    final r = await _call<Map>('smsMessages', {
+      'thread': thread,
+      'beforeMs': beforeMs,
+      'limit': limit,
+    });
+    return (
+      messages: (r?['messages'] as String?) ?? '[]',
+      more: (r?['more'] as bool?) ?? false,
+    );
+  }
+
+  /// Sends a text: whether it went, why not, and the sent message (JSON) with
+  /// its thread when known.
+  static Future<({bool ok, String? error, String? thread, String? message})>
+  smsSend(List<String> to, String text) async {
+    final r = await _call<Map>('smsSend', {'to': to, 'text': text});
+    return (
+      ok: (r?['ok'] as bool?) ?? false,
+      error: r?['error'] as String?,
+      thread: r?['thread'] as String?,
+      message: r?['message'] as String?,
+    );
+  }
 
   /// Reports calls (`ringing`, `active`, `idle`) on [callStates] while on.
   static Future<void> watchCalls(bool on) =>

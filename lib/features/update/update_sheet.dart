@@ -332,10 +332,16 @@ class _Apk extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FutureBuilder<String?>(
-                  future: LinksyPlatform.abi(),
+                FutureBuilder<List<Object?>>(
+                  future: Future.wait<Object?>([
+                    LinksyPlatform.abi(),
+                    LinksyPlatform.smsBuild(),
+                  ]),
                   builder: (context, abi) => Text(
-                    release.apkName(abi.data),
+                    release.apkName(
+                      abi.data?[0] as String?,
+                      sms: (abi.data?[1] as bool?) ?? false,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

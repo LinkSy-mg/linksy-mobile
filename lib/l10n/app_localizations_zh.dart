@@ -112,6 +112,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ctlLocateOff => '这部手机上的 Linksy 已关闭定位';
 
   @override
+  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+
+  @override
   String get ctlYourComputer => '你的电脑';
 
   @override
@@ -1234,6 +1237,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLocatePermission => 'Linksy 需要位置权限才能使用此功能。';
+
+  @override
+  String get settingsTexts => 'Texts on computers';
+
+  @override
+  String get settingsTextsCaption =>
+      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+
+  @override
+  String get settingsTextsPermission =>
+      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
 
   @override
   String get settingsPhotoFolder => '照片文件夹';

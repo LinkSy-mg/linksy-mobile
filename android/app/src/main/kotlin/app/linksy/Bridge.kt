@@ -46,6 +46,8 @@ class Bridge(context: Context, val engine: FlutterEngine) {
     private var networks: NetworkWatcher? = null
     /// Display input goes out in order, off the UI thread (writes can wait).
     private val inputWriter = Executors.newSingleThreadExecutor()
+    /// Reads of the SMS database ("sms" build), off the UI thread.
+    private val smsWorker = Executors.newSingleThreadExecutor()
 
     init {
         networks = NetworkWatcher(app) { channel.invokeMethod("networkChanged", it) }.apply { start() }
@@ -66,6 +68,10 @@ class Bridge(context: Context, val engine: FlutterEngine) {
         }
         DirectHost.step = { device, step -> post { channel.invokeMethod("directStep", step + ("device" to device)) } }
         Push.subscribe()
+        // Incoming texts reach Dart here, so computers get them with the screen off too
+        Sms.listener = { thread, message ->
+            post { channel.invokeMethod("smsReceived", mapOf("thread" to thread, "message" to message)) }
+        }
         Updater.onStatus = { status -> post { channel.invokeMethod("updateStatus", status) } }
         AppInstaller.onStatus = { name, status ->
             post { channel.invokeMethod("appInstall", mapOf("package" to name, "status" to status)) }
@@ -86,6 +92,8 @@ class Bridge(context: Context, val engine: FlutterEngine) {
         PhoneNotifications.posted = null
         PhoneNotifications.removed = null
         DirectHost.step = null
+        Sms.listener = null
+        smsWorker.shutdown()
         ShareService.webcamListener = null
         batteryReceiver?.let { runCatching { app.unregisterReceiver(it) } }
         batteryReceiver = null
@@ -225,6 +233,26 @@ class Bridge(context: Context, val engine: FlutterEngine) {
             }
             "clipboardFile" -> result.success(Clip.put(app, call.argument<String>("path")!!))
             "locate" -> Locator.fix(app) { result.success(it) }
+            // True in the "sms" build: whether the manifest asks for the SMS permissions.
+            "smsBuild" -> result.success(Sms.declared(app))
+            "smsThreads" -> {
+                val limit = call.argument<Int>("limit") ?: 50
+                smsWorker.execute { val r = Sms.threads(app, limit); post { result.success(r) } }
+            }
+            "smsMessages" -> {
+                val thread = call.argument<String>("thread") ?: ""
+                val before = call.argument<Number>("beforeMs")?.toLong()
+                val limit = call.argument<Int>("limit") ?: 50
+                smsWorker.execute {
+                    val (messages, more) = Sms.messages(app, thread, before, limit)
+                    post { result.success(mapOf("messages" to messages, "more" to more)) }
+                }
+            }
+            "smsSend" -> Sms.send(
+                app,
+                call.argument<List<String>>("to") ?: emptyList(),
+                call.argument<String>("text") ?: "",
+            ) { result.success(it) }
             "prefs" -> result.success(
                 prefs().all.filterKeys { it.startsWith("app.") }.mapKeys { it.key.removePrefix("app.") },
             )

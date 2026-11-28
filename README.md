@@ -55,9 +55,16 @@ To update, install a newer APK the same way.
 - **10 languages** (English, French, Malagasy, Spanish, Portuguese, German, Italian,
   Russian, Chinese, Japanese), first-run setup, light/dark/system appearance.
 
-Not possible in a sideloaded app (see [`docs/android-app.md`](docs/android-app.md) §3): texting, mirroring
+Not possible in a sideloaded app (see [`docs/android-app.md`](docs/android-app.md) §3): mirroring
 the phone's notifications or its media, remote control of the phone, watching its
 clipboard, background location.
+
+**Texting from a computer** works in a second build, the "sms" APK (`linksy-X.Y.Z-sms.apk`): the
+same app and package, so it installs over the normal one and keeps its pairings, but it also asks
+for the SMS permissions. It is separate because those permissions can get an install blocked
+(Play Protect's fraud protection in some countries, and Android's "restricted settings"). See
+the setup steps in [`docs/android-app.md`](docs/android-app.md) §3.1. Build it with
+`flutter build apk --flavor sms`; a plain `flutter build apk` is the normal build.
 
 ---
 
@@ -91,7 +98,7 @@ received files, Camera2 for the scanner and sharing, and folder paths over the
 platform channel. No ML Kit, analytics or storage permissions; folders come from
 Android's folder picker.
 
-The APK declares: network and Wi-Fi multicast, camera, microphone (asked only when a
+The normal APK declares: network and Wi-Fi multicast, camera, microphone (asked only when a
 computer wants it), location while in use (asked only when "Let computers locate this
 phone" is turned on), notifications, vibration, push (`c2dm.permission.RECEIVE`), and
 foreground services for screen capture, camera and microphone (only while sharing) and

@@ -312,6 +312,12 @@ abstract class AppLocalizations {
   /// **'Locating is turned off in Linksy on this phone'**
   String get ctlLocateOff;
 
+  /// Sent to the computer when it asks this phone to send a text but texting is off
+  ///
+  /// In en, this message translates to:
+  /// **'Texting is turned off in Linksy on this phone'**
+  String get ctlTextsOff;
+
   /// Fallback name for a computer whose name is unknown, used inside sentences
   ///
   /// In en, this message translates to:
@@ -2129,6 +2135,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linksy needs the location permission for this.'**
   String get settingsLocatePermission;
+
+  /// Settings switch (SMS build only): let paired computers read and send this phone's text messages
+  ///
+  /// In en, this message translates to:
+  /// **'Texts on computers'**
+  String get settingsTexts;
+
+  /// Caption of the texts switch
+  ///
+  /// In en, this message translates to:
+  /// **'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.'**
+  String get settingsTextsCaption;
+
+  /// Message when the SMS permissions were refused or are blocked as restricted settings
+  ///
+  /// In en, this message translates to:
+  /// **'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.'**
+  String get settingsTextsPermission;
 
   /// Settings row: the camera folder backed up to computers
   ///
