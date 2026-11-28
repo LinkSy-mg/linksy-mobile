@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 2093959622;
+  int get rustContentHash => -895464536;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -416,6 +416,35 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiNodeLinksyNodeShutdown({required LinksyNode that});
+
+  Future<void> crateApiNodeLinksyNodeSmsMessage({
+    required LinksyNode that,
+    required String id,
+    required String thread,
+    required String messageJson,
+  });
+
+  Future<void> crateApiNodeLinksyNodeSmsMessages({
+    required LinksyNode that,
+    required String id,
+    required String thread,
+    required String messagesJson,
+    required bool more,
+  });
+
+  Future<void> crateApiNodeLinksyNodeSmsSent({
+    required LinksyNode that,
+    required String id,
+    required String clientId,
+    required bool ok,
+    String? error,
+  });
+
+  Future<void> crateApiNodeLinksyNodeSmsThreads({
+    required LinksyNode that,
+    required String id,
+    required String threadsJson,
+  });
 
   Future<String> crateApiNodeLinksyNodeStartInput({
     required LinksyNode that,
@@ -2782,6 +2811,176 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "LinksyNode_shutdown", argNames: ["that"]);
 
   @override
+  Future<void> crateApiNodeLinksyNodeSmsMessage({
+    required LinksyNode that,
+    required String id,
+    required String thread,
+    required String messageJson,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLinksyNode(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(thread, serializer);
+          sse_encode_String(messageJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 61,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiNodeLinksyNodeSmsMessageConstMeta,
+        argValues: [that, id, thread, messageJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNodeLinksyNodeSmsMessageConstMeta =>
+      const TaskConstMeta(
+        debugName: "LinksyNode_sms_message",
+        argNames: ["that", "id", "thread", "messageJson"],
+      );
+
+  @override
+  Future<void> crateApiNodeLinksyNodeSmsMessages({
+    required LinksyNode that,
+    required String id,
+    required String thread,
+    required String messagesJson,
+    required bool more,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLinksyNode(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(thread, serializer);
+          sse_encode_String(messagesJson, serializer);
+          sse_encode_bool(more, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 62,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiNodeLinksyNodeSmsMessagesConstMeta,
+        argValues: [that, id, thread, messagesJson, more],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNodeLinksyNodeSmsMessagesConstMeta =>
+      const TaskConstMeta(
+        debugName: "LinksyNode_sms_messages",
+        argNames: ["that", "id", "thread", "messagesJson", "more"],
+      );
+
+  @override
+  Future<void> crateApiNodeLinksyNodeSmsSent({
+    required LinksyNode that,
+    required String id,
+    required String clientId,
+    required bool ok,
+    String? error,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLinksyNode(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(clientId, serializer);
+          sse_encode_bool(ok, serializer);
+          sse_encode_opt_String(error, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 63,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiNodeLinksyNodeSmsSentConstMeta,
+        argValues: [that, id, clientId, ok, error],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNodeLinksyNodeSmsSentConstMeta =>
+      const TaskConstMeta(
+        debugName: "LinksyNode_sms_sent",
+        argNames: ["that", "id", "clientId", "ok", "error"],
+      );
+
+  @override
+  Future<void> crateApiNodeLinksyNodeSmsThreads({
+    required LinksyNode that,
+    required String id,
+    required String threadsJson,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLinksyNode(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(threadsJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 64,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiNodeLinksyNodeSmsThreadsConstMeta,
+        argValues: [that, id, threadsJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNodeLinksyNodeSmsThreadsConstMeta =>
+      const TaskConstMeta(
+        debugName: "LinksyNode_sms_threads",
+        argNames: ["that", "id", "threadsJson"],
+      );
+
+  @override
   Future<String> crateApiNodeLinksyNodeStartInput({
     required LinksyNode that,
     required String id,
@@ -2798,7 +2997,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 65,
             port: port_,
           );
         },
@@ -2840,7 +3039,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2881,7 +3080,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 63,
+              funcId: 67,
               port: port_,
             );
           },
@@ -2921,7 +3120,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 68,
             port: port_,
           );
         },
@@ -2959,7 +3158,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 69,
             port: port_,
           );
         },
@@ -2999,7 +3198,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 70,
             port: port_,
           );
         },
@@ -3039,7 +3238,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 71,
             port: port_,
           );
         },
@@ -3079,7 +3278,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 72,
             port: port_,
           );
         },
@@ -3119,7 +3318,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 73,
             port: port_,
           );
         },
@@ -3149,7 +3348,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 74,
             port: port_,
           );
         },
@@ -3189,7 +3388,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 75,
             port: port_,
           );
         },
@@ -4284,6 +4483,54 @@ class LinksyNodeImpl extends RustOpaque implements LinksyNode {
 
   Future<void> shutdown() =>
       RustLib.instance.api.crateApiNodeLinksyNodeShutdown(that: this);
+
+  /// Pushes one message that came in or went out. `message_json`: an `SmsMessage`.
+  Future<void> smsMessage({
+    required String id,
+    required String thread,
+    required String messageJson,
+  }) => RustLib.instance.api.crateApiNodeLinksyNodeSmsMessage(
+    that: this,
+    id: id,
+    thread: thread,
+    messageJson: messageJson,
+  );
+
+  /// Answers `sms_list_messages`. `messages_json`: a JSON array of `SmsMessage`, newest first.
+  Future<void> smsMessages({
+    required String id,
+    required String thread,
+    required String messagesJson,
+    required bool more,
+  }) => RustLib.instance.api.crateApiNodeLinksyNodeSmsMessages(
+    that: this,
+    id: id,
+    thread: thread,
+    messagesJson: messagesJson,
+    more: more,
+  );
+
+  /// Answers `sms_send` with how it went.
+  Future<void> smsSent({
+    required String id,
+    required String clientId,
+    required bool ok,
+    String? error,
+  }) => RustLib.instance.api.crateApiNodeLinksyNodeSmsSent(
+    that: this,
+    id: id,
+    clientId: clientId,
+    ok: ok,
+    error: error,
+  );
+
+  /// Answers `sms_list_threads`. `threads_json`: a JSON array of `SmsThread`.
+  Future<void> smsThreads({required String id, required String threadsJson}) =>
+      RustLib.instance.api.crateApiNodeLinksyNodeSmsThreads(
+        that: this,
+        id: id,
+        threadsJson: threadsJson,
+      );
 
   /// Touchpad, keyboard and presentation remote: asks the computer for an
   /// `input` session (its user allows it there). Returns the session id to

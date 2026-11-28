@@ -707,6 +707,28 @@ class DemoNode implements LinksyNode {
   Future<void> refuseLocation(String id, String reason) async {}
 
   @override
+  Future<void> smsThreads(String id, String threadsJson) async {}
+
+  @override
+  Future<void> smsMessages(
+    String id,
+    String thread,
+    String messagesJson, {
+    required bool more,
+  }) async {}
+
+  @override
+  Future<void> smsMessage(String id, String thread, String messageJson) async {}
+
+  @override
+  Future<void> smsSent(
+    String id,
+    String clientId, {
+    required bool ok,
+    String? error,
+  }) async {}
+
+  @override
   Future<void> setAwayAll(String id, {required bool on}) async {}
 
   @override

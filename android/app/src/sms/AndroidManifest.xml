@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The "sms" build only: texting from a computer (docs/protocol.md §4.5). Android
+         blocks sideloaded apps from asking for these until the user allows "restricted
+         settings" for Linksy (App info, three-dot menu), and Play Protect's fraud
+         protection may refuse to install an app that declares them, so the normal build
+         leaves them out. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+
+    <application>
+        <!-- Incoming texts, pushed to connected computers while the app runs. -->
+        <receiver
+            android:name="app.linksy.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

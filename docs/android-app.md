@@ -125,7 +125,7 @@ desktop side with a real phone:
 
 | Feature | Why not |
 |---|---|
-| **Texting from the computer** (`sms_list_threads`, `sms_list_messages`, `sms_send`, `sms_message`) | Needs READ_SMS / RECEIVE_SMS / SEND_SMS. Android's fraud protection blocks installing sideloaded apps that declare SMS permissions; Play also restricts them to default SMS apps |
+| **Texting from the computer** (`sms_list_threads`, `sms_list_messages`, `sms_send`, `sms_message`) | **Not in the normal APK**; the separate "sms" build does it (§3.1). Needs READ_SMS / RECEIVE_SMS / SEND_SMS. Android's fraud protection can block installing sideloaded apps that declare SMS permissions; Play also restricts them to default SMS apps. The phone advertises `sms` only in that build, so a computer offers texting only for it |
 | **The phone's own music on the computer** (`media_state` from the phone, `media_command` to it) | `MediaSessionManager.getActiveSessions` requires notification-listener access (see above) |
 | **Controlling the phone from the computer** (`control` requested by the computer) | Injecting touch needs an AccessibilityService, also on the install-block list (it's what blocked v0.1.3/0.1.4). Answered with `decline_unsupported`. Over the cable, desktop 0.11 drives a plain `screen` share through AOA 2.0's virtual touchscreen and keyboard instead, which needs nothing from the app; the phone says "Controlled from <computer>" in the share's notification while that touchscreen is there (an external `SOURCE_TOUCHSCREEN` in `InputManager`), and Stop ends the share |
 | **Caller's name in `call_state`** | Would need READ_CONTACTS plus call permissions; the phone reads only the audio mode, which has no number. `contact` is always absent |
@@ -133,6 +133,28 @@ desktop side with a real phone:
 | **Watching the phone's clipboard** (auto sync phone → computer) | Android 10+ only lets the app on screen read the clipboard, so the phone doesn't announce `clipboard_watch` |
 | **Locating the phone in the background** | Needs `ACCESS_BACKGROUND_LOCATION`; left out to keep the APK's permissions small. Works while Linksy is open |
 | **Everything with Linksy fully closed** | Without the foreground service (lock when away, or "Keep running in the background"), Android stops the app; transfers and requests then wait for the app |
+
+### 3.1 The "sms" build
+
+Same app and package as the normal APK (`app.linksy.mg`), built with `flutter build apk --flavor sms`
+(its manifest is `android/app/src/sms/AndroidManifest.xml`; the version reads `X.Y.Z-sms`). It
+installs over the normal build and keeps pairings and settings; installing the normal APK over it
+goes back. It advertises `sms` and answers the `sms_*` messages from the phone's SMS database
+(`Sms.kt`), and pushes incoming texts (`SmsReceiver.kt`) to connected computers while the app runs.
+
+Turning it on, on the phone:
+1. Install the `-sms` APK. If Play Protect refuses it, that is its fraud protection (it can do
+   this where it is enabled); the normal build is unaffected.
+2. Settings › **Texts on computers** › turn it on. Android may show no permission dialog: its
+   "restricted settings" block SMS for apps installed outside a store.
+3. Then open **Settings › Apps › Linksy › ⋮ (top right) › Allow restricted settings**
+   (Android 13+; on some phones the entry shows after the first refusal), and grant **SMS**
+   (and **Contacts**, for names) under Permissions.
+4. Back in Linksy, turn the switch on again.
+
+Limits: plain SMS only (MMS, group and RCS chats live elsewhere); texts sent from a computer may
+not appear in the phone's own SMS app (an app that isn't the default one can't write to it);
+incoming texts reach computers only while Linksy's process is alive.
 
 If Linksy ever ships through the Play Store, the notification, media and control rows
 become possible again, but each needs a Play policy declaration, and SMS only for a

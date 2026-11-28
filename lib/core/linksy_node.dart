@@ -222,6 +222,29 @@ abstract interface class LinksyNode {
   /// Answers a locate request with why not.
   Future<void> refuseLocation(String id, String reason);
 
+  /// Answers a texts request with the conversations (a JSON array of
+  /// `SmsThread`), newest first.
+  Future<void> smsThreads(String id, String threadsJson);
+
+  /// Answers a conversation request (a JSON array of `SmsMessage`, newest first).
+  Future<void> smsMessages(
+    String id,
+    String thread,
+    String messagesJson, {
+    required bool more,
+  });
+
+  /// Pushes one text that came in or went out (a JSON `SmsMessage`).
+  Future<void> smsMessage(String id, String thread, String messageJson);
+
+  /// Answers a send request with how it went.
+  Future<void> smsSent(
+    String id,
+    String clientId, {
+    required bool ok,
+    String? error,
+  });
+
   /// Allow everything from away for [id] (screens, files, camera…).
   Future<void> setAwayAll(String id, {required bool on});
 

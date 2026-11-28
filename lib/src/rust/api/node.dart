@@ -305,6 +305,32 @@ abstract class LinksyNode implements RustOpaqueInterface {
 
   Future<void> shutdown();
 
+  /// Pushes one message that came in or went out. `message_json`: an `SmsMessage`.
+  Future<void> smsMessage({
+    required String id,
+    required String thread,
+    required String messageJson,
+  });
+
+  /// Answers `sms_list_messages`. `messages_json`: a JSON array of `SmsMessage`, newest first.
+  Future<void> smsMessages({
+    required String id,
+    required String thread,
+    required String messagesJson,
+    required bool more,
+  });
+
+  /// Answers `sms_send` with how it went.
+  Future<void> smsSent({
+    required String id,
+    required String clientId,
+    required bool ok,
+    String? error,
+  });
+
+  /// Answers `sms_list_threads`. `threads_json`: a JSON array of `SmsThread`.
+  Future<void> smsThreads({required String id, required String threadsJson});
+
   /// Touchpad, keyboard and presentation remote: asks the computer for an
   /// `input` session (its user allows it there). Returns the session id to
   /// write framed input messages to.

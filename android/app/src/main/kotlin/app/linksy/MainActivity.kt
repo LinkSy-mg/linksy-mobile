@@ -216,6 +216,7 @@ class MainActivity : FlutterActivity() {
                 "microphone" -> requestPermission(Manifest.permission.RECORD_AUDIO, REQUEST_MICROPHONE, result)
                 "location" -> requestPermission(Manifest.permission.ACCESS_FINE_LOCATION, REQUEST_LOCATION, result)
                 "nearby" -> requestPermission(DirectHost.permission(), REQUEST_NEARBY, result)
+                "sms" -> requestSms(result)
                 "notifications" -> if (Build.VERSION.SDK_INT >= 33) {
                     requestPermission(Manifest.permission.POST_NOTIFICATIONS, REQUEST_NOTIFICATIONS, result)
                 } else {
@@ -803,8 +804,38 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /// The SMS permissions, for texting from a computer (the "sms" build). Replies true only
+    /// if reading and sending are both allowed. Android shows no dialog while "restricted
+    /// settings" blocks them for this install, so a refusal opens Linksy's app settings,
+    /// where the three-dot menu allows them.
+    private fun requestSms(result: MethodChannel.Result) {
+        if (granted(Manifest.permission.READ_SMS) && granted(Manifest.permission.SEND_SMS)) {
+            result.success(true)
+            return
+        }
+        pendingPermissions.remove(REQUEST_SMS)?.success(false)
+        pendingPermissions[REQUEST_SMS] = result
+        requestPermissions(
+            arrayOf(
+                Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS,
+                Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_CONTACTS,
+            ),
+            REQUEST_SMS,
+        )
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_SMS) {
+            val ok = granted(Manifest.permission.READ_SMS) && granted(Manifest.permission.SEND_SMS)
+            if (!ok) {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)),
+                )
+            }
+            pendingPermissions.remove(requestCode)?.success(ok)
+            return
+        }
         if (requestCode == REQUEST_DIRECT) {
             pendingDirect?.invoke(grantResults.any { it == PackageManager.PERMISSION_GRANTED })
             pendingDirect = null
@@ -832,5 +863,6 @@ class MainActivity : FlutterActivity() {
         const val REQUEST_PICTURE = 46
         const val REQUEST_NOTIFICATION_ACCESS = 52
         const val REQUEST_PHOTOS = 53
+        const val REQUEST_SMS = 55
     }
 }
