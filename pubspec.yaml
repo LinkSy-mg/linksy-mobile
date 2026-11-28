@@ -53,6 +53,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   generate: true
+  # `flutter build apk` with no --flavor builds the normal app; `--flavor sms` adds texting
+  default-flavor: normal
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

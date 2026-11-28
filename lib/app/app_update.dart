@@ -92,6 +92,7 @@ class AppUpdate extends ChangeNotifier {
         release,
         await LinksyPlatform.abi(),
         dir,
+        sms: await LinksyPlatform.smsBuild(),
         onProgress: (p) {
           progress = p;
           notifyListeners();

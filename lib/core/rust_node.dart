@@ -157,6 +157,47 @@ class RustNode implements LinksyNode {
   );
 
   @override
+  Future<void> smsThreads(String id, String threadsJson) => _guard(
+    () => _node.smsThreads(id: id, threadsJson: threadsJson),
+    name: _nameOf(id),
+  );
+
+  @override
+  Future<void> smsMessages(
+    String id,
+    String thread,
+    String messagesJson, {
+    required bool more,
+  }) => _guard(
+    () => _node.smsMessages(
+      id: id,
+      thread: thread,
+      messagesJson: messagesJson,
+      more: more,
+    ),
+    name: _nameOf(id),
+  );
+
+  @override
+  Future<void> smsMessage(String id, String thread, String messageJson) =>
+      _guard(
+        () =>
+            _node.smsMessage(id: id, thread: thread, messageJson: messageJson),
+        name: _nameOf(id),
+      );
+
+  @override
+  Future<void> smsSent(
+    String id,
+    String clientId, {
+    required bool ok,
+    String? error,
+  }) => _guard(
+    () => _node.smsSent(id: id, clientId: clientId, ok: ok, error: error),
+    name: _nameOf(id),
+  );
+
+  @override
   Future<void> refuseLocation(String id, String reason) => _guard(
     () => _node.refuseLocation(id: id, reason: reason),
     name: _nameOf(id),

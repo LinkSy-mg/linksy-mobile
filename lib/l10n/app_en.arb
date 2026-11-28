@@ -84,6 +84,10 @@
   "@ctlLocateOff": {
     "description": "Sent to the computer (and shown) when it asks for the phone's location but locating is off"
   },
+  "ctlTextsOff": "Texting is turned off in Linksy on this phone",
+  "@ctlTextsOff": {
+    "description": "Sent to the computer when it asks this phone to send a text but texting is off"
+  },
   "ctlYourComputer": "your computer",
   "@ctlYourComputer": {
     "description": "Fallback name for a computer whose name is unknown, used inside sentences"
@@ -1691,6 +1695,18 @@
   "settingsLocatePermission": "Linksy needs the location permission for this.",
   "@settingsLocatePermission": {
     "description": "Message when the location permission was refused"
+  },
+  "settingsTexts": "Texts on computers",
+  "@settingsTexts": {
+    "description": "Settings switch (SMS build only): let paired computers read and send this phone's text messages"
+  },
+  "settingsTextsCaption": "Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.",
+  "@settingsTextsCaption": {
+    "description": "Caption of the texts switch"
+  },
+  "settingsTextsPermission": "Allow SMS for Linksy in the phone's app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.",
+  "@settingsTextsPermission": {
+    "description": "Message when the SMS permissions were refused or are blocked as restricted settings"
   },
   "settingsPhotoFolder": "Photo folder",
   "@settingsPhotoFolder": {

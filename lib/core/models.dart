@@ -844,6 +844,41 @@ class LocateRequested extends LinksyEvent {
   final DeviceInfo from;
 }
 
+/// A computer asks for this phone's text conversations (§4.5).
+class SmsListThreadsRequested extends LinksyEvent {
+  const SmsListThreadsRequested({required this.from, required this.limit});
+  final DeviceInfo from;
+  final int limit;
+}
+
+/// A computer asks for one conversation's messages, newest first.
+class SmsListMessagesRequested extends LinksyEvent {
+  const SmsListMessagesRequested({
+    required this.from,
+    required this.thread,
+    required this.beforeMs,
+    required this.limit,
+  });
+  final DeviceInfo from;
+  final String thread;
+  final int? beforeMs;
+  final int limit;
+}
+
+/// A computer asks this phone to send a text.
+class SmsSendRequested extends LinksyEvent {
+  const SmsSendRequested({
+    required this.from,
+    required this.clientId,
+    required this.to,
+    required this.text,
+  });
+  final DeviceInfo from;
+  final String clientId;
+  final List<String> to;
+  final String text;
+}
+
 /// A computer wants this phone's clipboard as it changes, or no longer.
 class ClipboardWatchChanged extends LinksyEvent {
   const ClipboardWatchChanged({required this.from, required this.on});

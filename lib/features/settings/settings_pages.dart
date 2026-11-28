@@ -258,6 +258,7 @@ String settingsSummary(BuildContext context, SettingsArea area) {
       if (c.mediaNotice) l.settingsMediaNotice,
       if (c.scrollReversed) l.settingsReverseScroll,
       if (c.locatable) l.settingsLocate,
+      if (c.textable) l.settingsTexts,
     ],
     SettingsArea.app => [
       _languageName(c),
@@ -966,6 +967,23 @@ class ComputersSettings extends StatelessWidget {
                 },
               ),
             ),
+            // Only the "sms" build: it asks for the SMS permissions
+            if (c.smsBuild)
+              SettingRow(
+                id: 'texts',
+                icon: Ph.fileText,
+                title: l.settingsTexts,
+                caption: l.settingsTextsCaption,
+                trailing: Switch(
+                  value: c.textable,
+                  onChanged: (v) async {
+                    final ok = await c.setTextable(v);
+                    if (!ok && context.mounted) {
+                      showMessage(context, l.settingsTextsPermission);
+                    }
+                  },
+                ),
+              ),
           ],
         ),
       ],
