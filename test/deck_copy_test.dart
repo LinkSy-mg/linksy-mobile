@@ -188,7 +188,11 @@ void main() {
       });
       c = LinksyController(node, ActivityStore(null), dir: dir);
       await c.start().timeout(const Duration(seconds: 5), onTimeout: () {});
-      await asked.future;
+      // Well inside the test's 30 s, so a start that never gets there says why.
+      await asked.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => fail('start() never asked Android for usbPort'),
+      );
       await tick();
     }
 
