@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linksy/app/activity.dart';
 import 'package:linksy/app/linksy_controller.dart';
@@ -164,13 +165,31 @@ void main() {
     Future<void> tick() =>
         Future<void>.delayed(const Duration(milliseconds: 60));
 
+    /// Answers for Android, which isn't here: [answer] gets each call.
+    void android(Future<Object?> Function(MethodCall)? answer) =>
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('app.linksy/platform'),
+              answer,
+            );
+
     Future<void> start() async {
       node = _Computer();
       node.pc = (await node.devices())
           .firstWhere((v) => v.device.name == 'Studio Desktop')
           .device;
+      // start() leaves its Android part running, and the last answer that part
+      // waits for is `usbPort`. Wait until it's asked, so that none of this is
+      // still on its way once a test disposes the controller.
+      final asked = Completer<void>();
+      android((call) async {
+        if (call.method == 'usbPort' && !asked.isCompleted) asked.complete();
+        return null;
+      });
       c = LinksyController(node, ActivityStore(null), dir: dir);
       await c.start().timeout(const Duration(seconds: 5), onTimeout: () {});
+      await asked.future;
+      await tick();
     }
 
     Future<void> open(DeckLayouts layouts) async {
@@ -194,6 +213,7 @@ void main() {
     tearDown(() async {
       c.dispose();
       await tick();
+      android(null);
       dir.deleteSync(recursive: true);
     });
 
