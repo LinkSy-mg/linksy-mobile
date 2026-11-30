@@ -123,7 +123,8 @@ class AppLocalizationsMg extends AppLocalizations {
       'Maty ao amin\'i Linksy amin\'ity finday ity ny fitadiavana toerana';
 
   @override
-  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+  String get ctlTextsOff =>
+      'Maty ny SMS ao amin\'i Linksy amin\'ity finday ity';
 
   @override
   String get ctlYourComputer => 'ny solosainao';
@@ -1286,15 +1287,15 @@ class AppLocalizationsMg extends AppLocalizations {
       'Mila alalana hahafantatra ny toerana i Linksy amin\'ity.';
 
   @override
-  String get settingsTexts => 'Texts on computers';
+  String get settingsTexts => 'SMS amin\'ny solosaina';
 
   @override
   String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+      'Afaka mamaky ny SMS-nao ny solosaina mifandray. Ny SMS tian\'ny iray halefa dia miandry ny fanekenao eto.';
 
   @override
   String get settingsTextsPermission =>
-      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
+      'Avelao ny SMS ho an\'i Linksy ao amin\'ny fikirakiran\'ny app. Raha tsy misy fanontaniana ataon\'i Android, sokafy ny menio ⋮ ary safidio aloha ny Avelao ny fikirakirana voafetra.';
 
   @override
   String get settingsPhotoFolder => 'Lahatahiry sary';
@@ -3581,4 +3582,28 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => 'Kristaly';
+
+  @override
+  String get ctlTextNotAllowed => 'Tsy lasa: tsy navelan\'ny finday';
+
+  @override
+  String smsAskTitle(String name) {
+    return 'Te handefa SMS i $name';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return 'Ho an\'i $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return 'Aza manontany intsony ho an\'i $name';
+  }
+
+  @override
+  String get smsAskSend => 'Alefa';
+
+  @override
+  String get smsAskDont => 'Aza alefa';
 }

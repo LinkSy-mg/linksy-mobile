@@ -125,7 +125,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'La localisation est désactivée dans Linksy sur ce téléphone';
 
   @override
-  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+  String get ctlTextsOff =>
+      'Les SMS sont désactivés dans Linksy sur ce téléphone';
 
   @override
   String get ctlYourComputer => 'votre ordinateur';
@@ -1289,15 +1290,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Linksy a besoin de l’autorisation de localisation pour cela.';
 
   @override
-  String get settingsTexts => 'Texts on computers';
+  String get settingsTexts => 'SMS sur les ordinateurs';
 
   @override
   String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+      'Les ordinateurs associés peuvent lire vos SMS. Un SMS qu\'ils veulent envoyer attend votre accord ici.';
 
   @override
   String get settingsTextsPermission =>
-      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
+      'Autorisez les SMS pour Linksy dans les paramètres de l\'application. Si Android n\'affiche aucune demande, ouvrez le menu ⋮ et choisissez d\'abord Autoriser les paramètres restreints.';
 
   @override
   String get settingsPhotoFolder => 'Dossier photos';
@@ -3586,4 +3587,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => 'Cristal';
+
+  @override
+  String get ctlTextNotAllowed =>
+      'Non envoyé : le téléphone ne l\'a pas autorisé';
+
+  @override
+  String smsAskTitle(String name) {
+    return '$name veut envoyer un SMS';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return 'À $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return 'Ne plus demander pour $name';
+  }
+
+  @override
+  String get smsAskSend => 'Envoyer';
+
+  @override
+  String get smsAskDont => 'Ne pas envoyer';
 }

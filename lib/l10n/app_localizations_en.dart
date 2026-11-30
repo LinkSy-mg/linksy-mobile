@@ -1282,7 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+      'Paired computers can read your texts. A text one wants to send waits for your yes here.';
 
   @override
   String get settingsTextsPermission =>
@@ -3550,4 +3550,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => 'Crystal';
+
+  @override
+  String get ctlTextNotAllowed => 'Not sent: the phone didn\'t allow it';
+
+  @override
+  String smsAskTitle(String name) {
+    return '$name wants to send a text';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return 'To $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return 'Don\'t ask again for $name';
+  }
+
+  @override
+  String get smsAskSend => 'Send';
+
+  @override
+  String get smsAskDont => 'Don\'t send';
 }

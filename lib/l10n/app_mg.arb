@@ -966,5 +966,15 @@
   "deckStatUptime": "Nandeha hatramin'ny",
   "deckThemeFluoro": "Fluoro",
   "deckThemePads": "Pads",
-  "deckThemeCrystal": "Kristaly"
+  "deckThemeCrystal": "Kristaly",
+  "settingsTexts": "SMS amin'ny solosaina",
+  "settingsTextsCaption": "Afaka mamaky ny SMS-nao ny solosaina mifandray. Ny SMS tian'ny iray halefa dia miandry ny fanekenao eto.",
+  "settingsTextsPermission": "Avelao ny SMS ho an'i Linksy ao amin'ny fikirakiran'ny app. Raha tsy misy fanontaniana ataon'i Android, sokafy ny menio ⋮ ary safidio aloha ny Avelao ny fikirakirana voafetra.",
+  "ctlTextsOff": "Maty ny SMS ao amin'i Linksy amin'ity finday ity",
+  "ctlTextNotAllowed": "Tsy lasa: tsy navelan'ny finday",
+  "smsAskTitle": "Te handefa SMS i {name}",
+  "smsAskTo": "Ho an'i {to}",
+  "smsAskAlways": "Aza manontany intsony ho an'i {name}",
+  "smsAskSend": "Alefa",
+  "smsAskDont": "Aza alefa"
 }

@@ -966,5 +966,15 @@
   "deckStatUptime": "Работает",
   "deckThemeFluoro": "Флуоро",
   "deckThemePads": "Пэды",
-  "deckThemeCrystal": "Кристалл"
+  "deckThemeCrystal": "Кристалл",
+  "settingsTexts": "SMS на компьютерах",
+  "settingsTextsCaption": "Сопряжённые компьютеры могут читать ваши SMS. SMS, которое компьютер хочет отправить, ждёт здесь вашего согласия.",
+  "settingsTextsPermission": "Разрешите SMS для Linksy в настройках приложения. Если Android не показывает запрос, откройте там меню ⋮ и сначала выберите «Разрешить ограниченные настройки».",
+  "ctlTextsOff": "SMS выключены в Linksy на этом телефоне",
+  "ctlTextNotAllowed": "Не отправлено: телефон не разрешил",
+  "smsAskTitle": "{name} хочет отправить SMS",
+  "smsAskTo": "Кому: {to}",
+  "smsAskAlways": "Больше не спрашивать для {name}",
+  "smsAskSend": "Отправить",
+  "smsAskDont": "Не отправлять"
 }

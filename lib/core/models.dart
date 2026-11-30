@@ -3,6 +3,7 @@
 /// bridge can map onto them one to one.
 library;
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import '../ui/l10n.dart';
@@ -877,6 +878,16 @@ class SmsSendRequested extends LinksyEvent {
   final String clientId;
   final List<String> to;
   final String text;
+}
+
+/// A text a computer asked this phone to send, waiting for the user's yes
+/// (asked in the app, from LinksyController).
+class SmsAsk extends LinksyEvent {
+  SmsAsk(this.request);
+  final SmsSendRequested request;
+
+  /// Whether to send it.
+  final answer = Completer<bool>();
 }
 
 /// A computer wants this phone's clipboard as it changes, or no longer.

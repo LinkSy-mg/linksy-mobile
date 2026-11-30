@@ -966,5 +966,15 @@
   "deckStatUptime": "稼働時間",
   "deckThemeFluoro": "蛍光管",
   "deckThemePads": "パッド",
-  "deckThemeCrystal": "液晶"
+  "deckThemeCrystal": "液晶",
+  "settingsTexts": "コンピューターでSMS",
+  "settingsTextsCaption": "ペアリングしたコンピューターがSMSを読めます。コンピューターが送ろうとするSMSは、ここであなたの許可を待ちます。",
+  "settingsTextsPermission": "アプリの設定でLinksyにSMSを許可してください。ダイアログが出ない場合は、そこで ⋮ メニューを開き、先に「制限付き設定を許可」を選んでください。",
+  "ctlTextsOff": "このスマホのLinksyではSMSがオフです",
+  "ctlTextNotAllowed": "送信されませんでした：スマホで許可されませんでした",
+  "smsAskTitle": "{name} がSMSを送ろうとしています",
+  "smsAskTo": "宛先：{to}",
+  "smsAskAlways": "{name} には今後確認しない",
+  "smsAskSend": "送信",
+  "smsAskDont": "送信しない"
 }

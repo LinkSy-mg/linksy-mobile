@@ -2145,7 +2145,7 @@ abstract class AppLocalizations {
   /// Caption of the texts switch
   ///
   /// In en, this message translates to:
-  /// **'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.'**
+  /// **'Paired computers can read your texts. A text one wants to send waits for your yes here.'**
   String get settingsTextsCaption;
 
   /// Message when the SMS permissions were refused or are blocked as restricted settings
@@ -5939,6 +5939,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Crystal'**
   String get deckThemeCrystal;
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent: the phone didn\'t allow it'**
+  String get ctlTextNotAllowed;
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to send a text'**
+  String smsAskTitle(String name);
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'To {to}'**
+  String smsAskTo(String to);
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask again for {name}'**
+  String smsAskAlways(String name);
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get smsAskSend;
+
+  /// Texts from a computer (sms build)
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t send'**
+  String get smsAskDont;
 }
 
 class _AppLocalizationsDelegate

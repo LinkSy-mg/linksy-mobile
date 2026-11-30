@@ -236,13 +236,13 @@ class Bridge(context: Context, val engine: FlutterEngine) {
             // True in the "sms" build: whether the manifest asks for the SMS permissions.
             "smsBuild" -> result.success(Sms.declared(app))
             "smsThreads" -> {
-                val limit = call.argument<Int>("limit") ?: 50
+                val limit = (call.argument<Int>("limit") ?: 50).coerceIn(1, Sms.MOST)
                 smsWorker.execute { val r = Sms.threads(app, limit); post { result.success(r) } }
             }
             "smsMessages" -> {
                 val thread = call.argument<String>("thread") ?: ""
                 val before = call.argument<Number>("beforeMs")?.toLong()
-                val limit = call.argument<Int>("limit") ?: 50
+                val limit = (call.argument<Int>("limit") ?: 50).coerceIn(1, Sms.MOST)
                 smsWorker.execute {
                     val (messages, more) = Sms.messages(app, thread, before, limit)
                     post { result.success(mapOf("messages" to messages, "more" to more)) }

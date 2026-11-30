@@ -27,6 +27,22 @@ object Sms {
 
     private const val SCAN_ROWS = 5000
     private const val SEND_TIMEOUT_MS = 45_000L
+
+    /// What a computer may ask for at once, as the core checks it (desktop 0.19.1).
+    const val MOST = 100
+    const val MOST_TO = 10
+    const val MOST_TEXT = 1600
+
+    /// [to] and [text] as a computer may send them: some recipients, not too many, each a
+    /// number Android would text, and a text that isn't empty or too long. Null: fine.
+    fun refusal(to: List<String>, text: String): String? = when {
+        to.isEmpty() -> "No one to send it to."
+        to.size > MOST_TO -> "At most $MOST_TO people at once."
+        to.any { !android.telephony.PhoneNumberUtils.isWellFormedSmsAddress(it) } -> "That isn't a phone number."
+        text.isBlank() -> "The text is empty."
+        text.codePointCount(0, text.length) > MOST_TEXT -> "At most $MOST_TEXT characters."
+        else -> null
+    }
     private val main = Handler(Looper.getMainLooper())
 
     /// Does this build ask for the SMS permissions at all (the "sms" flavor does)?
@@ -157,6 +173,7 @@ object Sms {
     /// `ok`, `error`, and for the first recipient the `thread` and sent `message`.
     fun send(ctx: Context, to: List<String>, text: String, done: (Map<String, Any?>) -> Unit) {
         val app = ctx.applicationContext
+        refusal(to, text)?.let { return done(mapOf("ok" to false, "error" to it)) }
         if (!canSend(app)) return done(mapOf("ok" to false, "error" to "This phone hasn't allowed sending texts."))
         val manager = if (Build.VERSION.SDK_INT >= 31) app.getSystemService(SmsManager::class.java)
         else @Suppress("DEPRECATION") SmsManager.getDefault()

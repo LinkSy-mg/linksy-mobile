@@ -525,6 +525,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     _batterySub = LinksyPlatform.batteryChanges.listen(_onBattery);
     _smsSub = LinksyPlatform.smsReceived.listen(_onSmsReceived);
+    if (textable) unawaited(_announce());
     _callSub = LinksyPlatform.callStates.listen(_onCall);
     _noticeSub = LinksyPlatform.phoneNotifications.listen(_onPhoneNotification);
     _preflightSub = node.preflightCalls.listen(_onPreflight);
@@ -820,6 +821,10 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _watchMemory(idle: false);
+      // A computer's text waiting for a yes, from its notification.
+      for (final ask in [...smsAsks]) {
+        _showSmsAsk(ask);
+      }
       _importAll();
       unawaited(_sendCopied());
       unawaited(_readCamera());
@@ -1143,7 +1148,64 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   Future<bool> setTextable(bool on) async {
     if (on && !await LinksyPlatform.requestPermission('sms')) return false;
     await _setPref('sms', on ? 'on' : null);
+    // Off forgets every computer that could send without asking.
+    if (!on) {
+      for (final key in [...prefs.keys]) {
+        if (key.startsWith('sms_allow.')) await _setPref(key, null);
+      }
+    }
+    await _announce();
+    notifyListeners();
     return true;
+  }
+
+  /// [id] may send texts without the phone asking each time.
+  bool smsAllowed(String id) => prefs['sms_allow.$id'] == 'on';
+
+  /// Texts computers asked to send, waiting for the user's yes or no.
+  final smsAsks = <SmsAsk>[];
+
+  /// Shown already, in the app or as a notification.
+  final _smsShown = <SmsAsk>{};
+
+  /// Asks the user about [ask]: in the app when it's in front, else with a
+  /// notification that opens it. No answer in 50 s (the computer waits 60):
+  /// not sent.
+  Future<bool> _askToSend(SmsAsk ask) {
+    smsAsks.add(ask);
+    _showSmsAsk(ask);
+    Timer(const Duration(seconds: 50), () => answerSms(ask, send: false));
+    return ask.answer.future;
+  }
+
+  void _showSmsAsk(SmsAsk ask) {
+    if (!_smsShown.add(ask)) return;
+    if (_onScreen) {
+      _prompts.add(ask);
+    } else {
+      _smsShown.remove(ask);
+      LinksyPlatform.noticeArrived(
+        'sms.${ask.request.clientId}',
+        tr.smsAskTitle(ask.request.from.name),
+        ask.request.text,
+      );
+    }
+  }
+
+  /// The user's answer; [always]: this computer sends without asking from now on.
+  Future<void> answerSms(
+    SmsAsk ask, {
+    required bool send,
+    bool always = false,
+  }) async {
+    if (ask.answer.isCompleted) return;
+    smsAsks.remove(ask);
+    _smsShown.remove(ask);
+    if (send && always) {
+      await _setPref('sms_allow.${ask.request.from.id}', 'on');
+    }
+    ask.answer.complete(send);
+    notifyListeners();
   }
 
   Future<void> _onSmsThreads(DeviceInfo from, int limit) async {
@@ -1177,6 +1239,25 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
           .catchError((Object _) {});
       return;
     }
+    // The user says yes on the phone, unless they let this computer send freely.
+    final yes =
+        smsAllowed(from.id) ||
+        await _askToSend(
+          SmsAsk(
+            SmsSendRequested(
+              from: from,
+              clientId: clientId,
+              to: to,
+              text: text,
+            ),
+          ),
+        );
+    if (!yes) {
+      await node
+          .smsSent(from.id, clientId, ok: false, error: tr.ctlTextNotAllowed)
+          .catchError((Object _) {});
+      return;
+    }
     final r = await LinksyPlatform.smsSend(to, text);
     await node
         .smsSent(from.id, clientId, ok: r.ok, error: r.error)
@@ -1194,7 +1275,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   void _pushSms(String thread, String message) {
     // Every connected computer (their feature lists don't carry `sms`: it's the phone's).
     for (final v in devices.where(
-      (v) => v.connected && v.device.kind != DeviceKind.phone,
+      (v) => v.connected && v.trusted && v.device.kind != DeviceKind.phone,
     )) {
       node.smsMessage(v.device.id, thread, message).catchError((Object _) {});
     }
@@ -1645,6 +1726,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
       'snap',
       'sound',
       'computer_notifications',
+      'sms',
     };
     return [
       ...node.info.features.where((f) => !changing.contains(f)),
@@ -1654,6 +1736,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
       // AudioPlaybackCapture is Android 10.
       if (sdk >= 29) 'sound',
       if (computerNotifications) 'computer_notifications',
+      // Only while it's on: a computer then asks for texts, and gets them.
+      if (textable) 'sms',
     ];
   }
 
@@ -2789,7 +2873,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         LinksyPlatform.dismissNotification(key);
       case InboxHistoryRequested():
         _answerHistory(e);
-      case LocationReceived() || AppInstalled():
+      case LocationReceived() || AppInstalled() || SmsAsk():
         // Shown from the prompts.
         break;
       case TurnOnRequested():

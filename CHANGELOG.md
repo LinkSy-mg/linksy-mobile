@@ -4,6 +4,20 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **A second build, "sms", for texting from a computer.** Your computer can show the phone's text conversations (the whole history, not just new notifications), and you can answer from the computer. It is a separate APK, `linksy-X.Y.Z-sms.apk`, the same app and package: it installs over the normal one and keeps your pairings, and installing the normal APK over it goes back. It is separate because Android blocks apps with SMS permissions in places (Play Protect's fraud protection in some countries, and "restricted settings"). Plain SMS only; MMS and RCS chats are not included. Needs Linksy for Linux 0.19.1. A text the computer wants to send waits for your yes on the phone (or tick "Don't ask again" for that computer), and from away it all needs Allow Everything From Away.
+  **To turn it on:**
+  1. Install the `-sms` APK over Linksy (if Play Protect refuses it, use the normal build).
+  2. In Linksy, Settings › **Texts on computers** › turn it on. Android may show no permission dialog.
+  3. Then open Android Settings › Apps › Linksy › the ⋮ menu (top right) › **Allow restricted settings** (Android 13 or later; the entry can appear only after the first refusal).
+  4. Still in the app's settings, Permissions › allow **SMS** and **Contacts** (for names).
+  5. Back in Linksy, turn **Texts on computers** on again. The computer's Inbox now lists your texts.
+
+### Changed
+
+- Linksy's core is the one of Linux 0.19.1: pairing is answered only while Add a device is open, and texts follow the away rule.
+
 ## [0.3.12] - 2026-11-25
 
 > [!IMPORTANT]
@@ -387,13 +401,6 @@ A new look across the app: calmer, with the same blue and the same island.
 ## [0.2.3] - 2026-10-23
 
 ### Added
-- **A second build, "sms", for texting from a computer.** Your computer can show the phone's text conversations (the whole history, not just new notifications), and you can answer from the computer. It is a separate APK, `linksy-X.Y.Z-sms.apk`, the same app and package: it installs over the normal one and keeps your pairings, and installing the normal APK over it goes back. It is separate because Android blocks apps with SMS permissions in places (Play Protect's fraud protection in some countries, and "restricted settings"). Plain SMS only; MMS and RCS chats are not included. Needs a Linksy for Linux with the texts Inbox (the next release after 0.19.0).
-  **To turn it on:**
-  1. Install the `-sms` APK over Linksy (if Play Protect refuses it, use the normal build).
-  2. In Linksy, Settings › **Texts on computers** › turn it on. Android may show no permission dialog.
-  3. Then open Android Settings › Apps › Linksy › the ⋮ menu (top right) › **Allow restricted settings** (Android 13 or later; the entry can appear only after the first refusal).
-  4. Still in the app's settings, Permissions › allow **SMS** and **Contacts** (for names).
-  5. Back in Linksy, turn **Texts on computers** on again. The computer's Inbox now lists your texts.
 - **Your own relay**: Settings › Connection › Relay server takes the address of a relay you host (`linksy-server`), like `https://relay.example.com`; empty means Linksy's own. Set the same one on your computers.
 - **Your devices in Android's share sheet**: each paired device shows up right in the share sheet of any app, with its picture or initials, the last one used first, like contacts in a messaging app. Picking one sends straight to it, even when Linksy wasn't open. Plain "Linksy" is still there to choose inside the app.
 - **Send photos and videos from the gallery**: Send files now offers Photos and videos (Android's photo picker, many at once, no storage permission) or Files. Everything picked goes as one transfer, shown as "12 photos", so the computer asks once.

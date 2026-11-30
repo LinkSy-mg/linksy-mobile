@@ -29,7 +29,7 @@ done
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp "$DIST/$NAME-$V.apk" "$DIST/$NAME-$V-arm64.apk" "$DIST/$NAME-$V-armv7.apk" "$OUT/"
 # The "sms" build (texting from a computer), when this release has one
-for f in "$DIST/$NAME-$V"-sms*.apk(N); do cp "$f" "$OUT/"; done
+for f in "$DIST/$NAME-$V"-sms{,-arm64,-armv7}.apk(N); do cp "$f" "$OUT/"; done
 (cd "$OUT" && shasum -a 256 *.apk > SHA256SUMS)
 {
   cat "$DIST/notes.md"

@@ -16,6 +16,7 @@ import '../features/settings/turn_on.dart';
 import '../features/share/share_sheet.dart';
 import '../features/sharing/display_screen.dart';
 import '../features/sharing/sharing.dart';
+import '../features/sms/sms_ask.dart';
 import '../features/sharing/webcam_screen.dart';
 import '../features/transfer/incoming_sheet.dart';
 import '../ui/icons.dart';
@@ -285,6 +286,13 @@ class _LinksyAppState extends State<LinksyApp> {
       case SessionStarted() when !e.sharing && e.kind != SessionKind.input:
         _navigator.currentState?.push(
           MaterialPageRoute<void>(builder: (_) => DisplayScreen(session: e)),
+        );
+      case SmsAsk():
+        HapticFeedback.mediumImpact();
+        showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => SmsAskDialog(ask: e),
         );
       case SessionRequest():
         showDialog<void>(

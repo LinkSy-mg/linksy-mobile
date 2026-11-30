@@ -56,10 +56,9 @@ android {
     flavorDimensions += "variant"
     productFlavors {
         create("normal") { dimension = "variant" }
-        create("sms") {
-            dimension = "variant"
-            versionNameSuffix = "-sms"
-        }
+        // No version suffix: the in-app updater compares version names, and "-sms"
+        // read as an older one; the app knows it's the sms build from its manifest.
+        create("sms") { dimension = "variant" }
     }
 
     packaging {

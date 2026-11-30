@@ -41,9 +41,13 @@ class AppUpdate extends ChangeNotifier {
       // Nothing there.
     }
     installed = (await LinksyPlatform.appVersion())?.split(' ').first;
+    _sms = await LinksyPlatform.smsBuild();
     _offer(_checker?.cached());
     await recheck();
   }
+
+  /// This is the "sms" build.
+  bool _sms = false;
 
   var _asking = false;
 
@@ -69,7 +73,11 @@ class AppUpdate extends ChangeNotifier {
   void _offer(AppRelease? release) {
     final v = installed;
     if (release == null || v == null) return;
-    available = isNewer(release.version, v) ? release : null;
+    // The "sms" build never gets the normal one in its place, which would
+    // take texting away without saying so: a release without its files waits.
+    available = isNewer(release.version, v) && (!_sms || release.hasSms)
+        ? release
+        : null;
     notifyListeners();
   }
 
@@ -92,7 +100,7 @@ class AppUpdate extends ChangeNotifier {
         release,
         await LinksyPlatform.abi(),
         dir,
-        sms: await LinksyPlatform.smsBuild(),
+        sms: _sms,
         onProgress: (p) {
           progress = p;
           notifyListeners();

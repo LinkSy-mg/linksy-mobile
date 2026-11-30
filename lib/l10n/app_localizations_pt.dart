@@ -124,7 +124,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'A localização está desativada no Linksy deste celular';
 
   @override
-  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+  String get ctlTextsOff => 'O SMS está desativado no Linksy neste telefone';
 
   @override
   String get ctlYourComputer => 'seu computador';
@@ -1284,15 +1284,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Linksy precisa da permissão de localização para isso.';
 
   @override
-  String get settingsTexts => 'Texts on computers';
+  String get settingsTexts => 'SMS nos computadores';
 
   @override
   String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+      'Computadores pareados podem ler seus SMS. Um SMS que um deles quiser enviar espera seu sim aqui.';
 
   @override
   String get settingsTextsPermission =>
-      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
+      'Permita SMS para o Linksy nas configurações do app. Se o Android não mostrar nenhum pedido, abra o menu ⋮ e escolha primeiro Permitir configurações restritas.';
 
   @override
   String get settingsPhotoFolder => 'Pasta de fotos';
@@ -3566,4 +3566,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => 'Cristal';
+
+  @override
+  String get ctlTextNotAllowed => 'Não enviado: o telefone não permitiu';
+
+  @override
+  String smsAskTitle(String name) {
+    return '$name quer enviar um SMS';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return 'Para $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return 'Não perguntar de novo para $name';
+  }
+
+  @override
+  String get smsAskSend => 'Enviar';
+
+  @override
+  String get smsAskDont => 'Não enviar';
 }

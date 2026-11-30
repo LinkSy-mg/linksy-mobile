@@ -112,7 +112,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ctlLocateOff => '这部手机上的 Linksy 已关闭定位';
 
   @override
-  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+  String get ctlTextsOff => '这部手机上的 Linksy 已关闭短信';
 
   @override
   String get ctlYourComputer => '你的电脑';
@@ -1239,15 +1239,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLocatePermission => 'Linksy 需要位置权限才能使用此功能。';
 
   @override
-  String get settingsTexts => 'Texts on computers';
+  String get settingsTexts => '电脑上的短信';
 
   @override
-  String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+  String get settingsTextsCaption => '已配对的电脑可以读取你的短信。电脑想发送的短信会在这里等你同意。';
 
   @override
   String get settingsTextsPermission =>
-      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
+      '请在应用设置中为 Linksy 允许短信权限。如果 Android 没有弹出对话框，请先在那里打开 ⋮ 菜单并选择“允许受限设置”。';
 
   @override
   String get settingsPhotoFolder => '照片文件夹';
@@ -3422,4 +3421,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => '液晶';
+
+  @override
+  String get ctlTextNotAllowed => '未发送：手机没有允许';
+
+  @override
+  String smsAskTitle(String name) {
+    return '$name 想发送一条短信';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return '发给 $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return '以后不再询问 $name';
+  }
+
+  @override
+  String get smsAskSend => '发送';
+
+  @override
+  String get smsAskDont => '不发送';
 }

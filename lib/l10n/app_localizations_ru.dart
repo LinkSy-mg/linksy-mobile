@@ -122,7 +122,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Определение местоположения выключено в Linksy на этом телефоне';
 
   @override
-  String get ctlTextsOff => 'Texting is turned off in Linksy on this phone';
+  String get ctlTextsOff => 'SMS выключены в Linksy на этом телефоне';
 
   @override
   String get ctlYourComputer => 'ваш компьютер';
@@ -1306,15 +1306,15 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для этого Linksy нужно разрешение на геолокацию.';
 
   @override
-  String get settingsTexts => 'Texts on computers';
+  String get settingsTexts => 'SMS на компьютерах';
 
   @override
   String get settingsTextsCaption =>
-      'Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.';
+      'Сопряжённые компьютеры могут читать ваши SMS. SMS, которое компьютер хочет отправить, ждёт здесь вашего согласия.';
 
   @override
   String get settingsTextsPermission =>
-      'Allow SMS for Linksy in the phone\'s app settings. If Android shows no permission dialog, open the ⋮ menu there and choose Allow restricted settings first.';
+      'Разрешите SMS для Linksy в настройках приложения. Если Android не показывает запрос, откройте там меню ⋮ и сначала выберите «Разрешить ограниченные настройки».';
 
   @override
   String get settingsPhotoFolder => 'Папка с фото';
@@ -3599,4 +3599,28 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deckThemeCrystal => 'Кристалл';
+
+  @override
+  String get ctlTextNotAllowed => 'Не отправлено: телефон не разрешил';
+
+  @override
+  String smsAskTitle(String name) {
+    return '$name хочет отправить SMS';
+  }
+
+  @override
+  String smsAskTo(String to) {
+    return 'Кому: $to';
+  }
+
+  @override
+  String smsAskAlways(String name) {
+    return 'Больше не спрашивать для $name';
+  }
+
+  @override
+  String get smsAskSend => 'Отправить';
+
+  @override
+  String get smsAskDont => 'Не отправлять';
 }

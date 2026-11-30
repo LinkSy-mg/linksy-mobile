@@ -966,5 +966,15 @@
   "deckStatUptime": "Ligado há",
   "deckThemeFluoro": "Fluoro",
   "deckThemePads": "Pads",
-  "deckThemeCrystal": "Cristal"
+  "deckThemeCrystal": "Cristal",
+  "settingsTexts": "SMS nos computadores",
+  "settingsTextsCaption": "Computadores pareados podem ler seus SMS. Um SMS que um deles quiser enviar espera seu sim aqui.",
+  "settingsTextsPermission": "Permita SMS para o Linksy nas configurações do app. Se o Android não mostrar nenhum pedido, abra o menu ⋮ e escolha primeiro Permitir configurações restritas.",
+  "ctlTextsOff": "O SMS está desativado no Linksy neste telefone",
+  "ctlTextNotAllowed": "Não enviado: o telefone não permitiu",
+  "smsAskTitle": "{name} quer enviar um SMS",
+  "smsAskTo": "Para {to}",
+  "smsAskAlways": "Não perguntar de novo para {name}",
+  "smsAskSend": "Enviar",
+  "smsAskDont": "Não enviar"
 }

@@ -47,7 +47,7 @@ flutter build apk --release --flavor sms --split-per-abi --obfuscate --split-deb
 cp "$OUT/app-arm64-v8a-sms-release.apk"   "$DIST/$NAME-$V-sms-arm64.apk"
 cp "$OUT/app-armeabi-v7a-sms-release.apk" "$DIST/$NAME-$V-sms-armv7.apk"
 cp "$OUT/app-x86_64-sms-release.apk"      "$DIST/$NAME-$V-sms-x86_64.apk"
-tar -czf "$DIST/$NAME-$V-symbols.tar.gz" -C build symbols
+tar -czf "$DIST/$NAME-$V-symbols.tar.gz" -C build symbols symbols-sms
 ls -la "$DIST"
 
 awk -v v="$V" '

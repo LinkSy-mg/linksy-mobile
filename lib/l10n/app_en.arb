@@ -1700,7 +1700,7 @@
   "@settingsTexts": {
     "description": "Settings switch (SMS build only): let paired computers read and send this phone's text messages"
   },
-  "settingsTextsCaption": "Paired computers can read your texts and send new ones from this phone. Needs the SMS permissions.",
+  "settingsTextsCaption": "Paired computers can read your texts. A text one wants to send waits for your yes here.",
   "@settingsTextsCaption": {
     "description": "Caption of the texts switch"
   },
@@ -4410,5 +4410,17 @@
   "deckThemePads": "Pads",
   "@deckThemePads": {"description": "Deck look"},
   "deckThemeCrystal": "Crystal",
-  "@deckThemeCrystal": {"description": "Deck look"}
+  "@deckThemeCrystal": {"description": "Deck look"},
+  "ctlTextNotAllowed": "Not sent: the phone didn't allow it",
+  "@ctlTextNotAllowed": {"description": "Texts from a computer (sms build)"},
+  "smsAskTitle": "{name} wants to send a text",
+  "@smsAskTitle": {"description": "Texts from a computer (sms build)", "placeholders": {"name": {"type": "String"}}},
+  "smsAskTo": "To {to}",
+  "@smsAskTo": {"description": "Texts from a computer (sms build)", "placeholders": {"to": {"type": "String"}}},
+  "smsAskAlways": "Don't ask again for {name}",
+  "@smsAskAlways": {"description": "Texts from a computer (sms build)", "placeholders": {"name": {"type": "String"}}},
+  "smsAskSend": "Send",
+  "@smsAskSend": {"description": "Texts from a computer (sms build)"},
+  "smsAskDont": "Don't send",
+  "@smsAskDont": {"description": "Texts from a computer (sms build)"}
 }

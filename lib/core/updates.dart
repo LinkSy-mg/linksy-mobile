@@ -39,6 +39,9 @@ class AppRelease {
   /// File name to download link.
   final Map<String, String> assets;
 
+  /// It has the "sms" build's files.
+  bool get hasSms => assets.containsKey('linksy-$version-sms.apk');
+
   /// The APK for a phone whose preferred ABI is [abi], the universal one
   /// when there's none for it. An [sms] build (the one that texts for
   /// computers) gets the `-sms` files, so updating doesn't take texting away;

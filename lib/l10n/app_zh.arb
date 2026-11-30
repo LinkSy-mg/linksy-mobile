@@ -966,5 +966,15 @@
   "deckStatUptime": "运行时间",
   "deckThemeFluoro": "荧光管",
   "deckThemePads": "打击垫",
-  "deckThemeCrystal": "液晶"
+  "deckThemeCrystal": "液晶",
+  "settingsTexts": "电脑上的短信",
+  "settingsTextsCaption": "已配对的电脑可以读取你的短信。电脑想发送的短信会在这里等你同意。",
+  "settingsTextsPermission": "请在应用设置中为 Linksy 允许短信权限。如果 Android 没有弹出对话框，请先在那里打开 ⋮ 菜单并选择“允许受限设置”。",
+  "ctlTextsOff": "这部手机上的 Linksy 已关闭短信",
+  "ctlTextNotAllowed": "未发送：手机没有允许",
+  "smsAskTitle": "{name} 想发送一条短信",
+  "smsAskTo": "发给 {to}",
+  "smsAskAlways": "以后不再询问 {name}",
+  "smsAskSend": "发送",
+  "smsAskDont": "不发送"
 }
