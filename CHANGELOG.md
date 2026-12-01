@@ -4,9 +4,14 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-01
+
+> [!IMPORTANT]
+> **If Play Protect stops the install,** pause **Scan apps with Play Protect** while installing (Play Store › your picture › Play Protect › the gear at the top right), then turn it back on.
+
 ### Added
 
-- **A second build, "sms", for texting from a computer.** Your computer can show the phone's text conversations (the whole history, not just new notifications), and you can answer from the computer. It is a separate APK, `linksy-X.Y.Z-sms.apk`, the same app and package: it installs over the normal one and keeps your pairings, and installing the normal APK over it goes back. It is separate because Android blocks apps with SMS permissions in places (Play Protect's fraud protection in some countries, and "restricted settings"). Plain SMS only; MMS and RCS chats are not included. Needs Linksy for Linux 0.19.1. A text the computer wants to send waits for your yes on the phone (or tick "Don't ask again" for that computer), and from away it all needs Allow Everything From Away.
+- **A second build, "sms", for texting from a computer.** Your computer can show the phone's text conversations (the whole history, not just new notifications), and you can answer from the computer. It is a separate APK, `linksy-X.Y.Z-sms.apk`, the same app and package: it installs over the normal one and keeps your pairings, and installing the normal APK over it goes back. It is separate because Android blocks apps with SMS permissions in places (Play Protect's fraud protection in some countries, and "restricted settings"). Plain SMS only; MMS and RCS chats are not included. Needs Linksy for Linux 0.19.1 (mobile#37, thanks @yurividal). A text the computer wants to send waits for your yes on the phone (or tick "Don't ask again" for that computer), and from away it all needs Allow Everything From Away.
   **To turn it on:**
   1. Install the `-sms` APK over Linksy (if Play Protect refuses it, use the normal build).
   2. In Linksy, Settings › **Texts on computers** › turn it on. Android may show no permission dialog.
