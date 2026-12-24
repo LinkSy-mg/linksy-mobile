@@ -11,6 +11,7 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ### Changed
 
+- **Notifications arrive at once.** The link between the phone and a computer that gets its notifications now stays open while both are on the same network. It was closed after a minute of quiet, and the next notification had to find the computer again first. It comes back by itself after a drop or a change of network, and each notification is confirmed by the computer or sent again. Linksy's core is the one of Linux 0.20.0.
 - Send what you copy (Settings › Connection) sends only what was copied since it last sent, also after Linksy was closed, and leaves out what an app copied as a secret.
 
 ### Fixed
