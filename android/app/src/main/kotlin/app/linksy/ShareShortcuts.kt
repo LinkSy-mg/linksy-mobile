@@ -55,7 +55,7 @@ object ShareShortcuts {
         runCatching {
             // Gone devices go from the share sheet too.
             val gone = manager.dynamicShortcuts.map { it.id }.filter { old -> shortcuts.none { it.id == old } }
-            if (gone.isNotEmpty()) manager.removeLongLivedShortcuts(gone)
+            if (gone.isNotEmpty() && Build.VERSION.SDK_INT >= 30) manager.removeLongLivedShortcuts(gone)
             manager.dynamicShortcuts = shortcuts
         }.onFailure { Log.w("linksy", "share shortcuts not updated ($it)") }
     }
