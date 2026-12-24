@@ -1,8 +1,12 @@
 package app.linksy.media
 
 import android.media.MediaCodec
+import android.media.MediaCodecList
 import android.media.MediaFormat
+import android.os.Build
 import android.util.Log
+import android.view.Surface
+import app.linksy.Logs
 import io.flutter.view.TextureRegistry
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -15,7 +19,31 @@ class DisplayReceiver(
     private val onSize: (Int, Int) -> Unit,
     private val onEnded: () -> Unit,
 ) {
-    private val decoder = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+    private val format = MediaFormat.createVideoFormat(MIME, 1920, 1080).apply {
+        // A keyframe of a busy desktop is big; make sure one always fits.
+        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 * 1024 * 1024)
+        // Out as soon as decoded, not held for the next frame (where the decoder can)
+        if (Build.VERSION.SDK_INT >= 30) setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+        setInteger(MediaFormat.KEY_PRIORITY, 0)
+    }
+
+    /// The decoder in use, and its name for the log. One that gives up before its first
+    /// picture is replaced by the phone's next ([replace], mobile#26); [swap] guards
+    /// that change and the release, so nothing opens a decoder after [stop].
+    @Volatile private var decoder: MediaCodec
+    private var name = "?"
+    private val swap = Any()
+
+    /// Where the pictures go, asked for on the main thread only.
+    private var surface: Surface
+
+    /// Decoders still to try: Android's own pick (null) first, the others once it failed.
+    private val candidates = ArrayDeque<String?>(listOf(null))
+    private val tried = mutableSetOf<String>()
+    private var listed = false
+
+    /// A picture came out: this decoder stays, and its failing ends the session.
+    @Volatile private var settled = false
     private val running = AtomicBoolean(true)
     private val input: Thread
     private val output: Thread
@@ -26,30 +54,97 @@ class DisplayReceiver(
     private val nals = AnnexB()
     private val units = AccessUnits(::queue)
 
+    /// What the decoder got before its first picture, for one that takes over, and the
+    /// decoder that has all of it; under [lock].
+    private val given = ArrayList<Pair<ByteArray, Boolean>>()
+    private var givenBytes = 0
+    private var fed: MediaCodec
+
     /// When bytes last came, in nanoseconds; 0 once what they held is queued.
     @Volatile private var lastData = 0L
 
     init {
         // The desktop sends 1920×1080 today; the decoder adapts to the stream.
         producer.setSize(1920, 1080)
+        surface = producer.surface
+        decoder = open() ?: throw IllegalStateException("no H.264 decoder on this phone takes the stream")
+        fed = decoder
         producer.setCallback(object : TextureRegistry.SurfaceProducer.Callback {
             // The texture gets a new surface when the app comes back.
             override fun onSurfaceAvailable() {
-                runCatching { decoder.setOutputSurface(producer.surface) }
+                synchronized(swap) {
+                    surface = producer.surface
+                    runCatching { decoder.setOutputSurface(surface) }
+                }
             }
         })
-        val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, 1920, 1080).apply {
-            // A keyframe of a busy desktop is big; make sure one always fits.
-            setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 2 * 1024 * 1024)
-            // Out as soon as decoded, not held for the next frame (where the decoder can)
-            if (android.os.Build.VERSION.SDK_INT >= 30) setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
-            setInteger(MediaFormat.KEY_PRIORITY, 0)
-        }
-        decoder.configure(format, producer.surface, null, 0)
-        decoder.start()
         input = Thread(::readLoop, "linksy-display-in").apply { start() }
         output = Thread(::renderLoop, "linksy-display-out").apply { start() }
         idle = Thread(::idleLoop, "linksy-display-idle").apply { start() }
+    }
+
+    /// The next decoder that takes the stream and starts: the one Android picks, then
+    /// the phone's others, Android's software ones last (DecoderOrder). Null when none
+    /// is left. Under [swap] once the threads run.
+    private fun open(): MediaCodec? {
+        while (running.get()) {
+            if (candidates.isEmpty()) {
+                if (listed) return null
+                listed = true
+                candidates += DecoderOrder.after(tried, decoders())
+                continue
+            }
+            val wanted = candidates.removeFirst()
+            val codec = runCatching {
+                if (wanted == null) MediaCodec.createDecoderByType(MIME) else MediaCodec.createByCodecName(wanted)
+            }.getOrNull() ?: continue
+            val known = describe(codec)
+            tried += codec.name
+            if (Build.VERSION.SDK_INT >= 29) tried += codec.canonicalName
+            try {
+                codec.configure(format, surface, null, 0)
+                codec.start()
+                name = known
+                Logs.add("Display decoder: $known")
+                return codec
+            } catch (e: Exception) {
+                Logs.add("Display decoder: $known refused the stream ($e)")
+                runCatching { codec.release() }
+            }
+        }
+        return null
+    }
+
+    /// The phone's H.264 decoders, as Android ranks them.
+    private fun decoders(): List<DecoderOrder.Listed> = runCatching {
+        MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+            .filter { !it.isEncoder && it.supportedTypes.any { type -> type.equals(MIME, ignoreCase = true) } }
+            .filter { Build.VERSION.SDK_INT < 29 || !it.isAlias }
+            .map {
+                if (Build.VERSION.SDK_INT >= 29) DecoderOrder.Listed(it.name, it.isSoftwareOnly) else DecoderOrder.Listed(it.name)
+            }
+    }.getOrDefault(emptyList())
+
+    /// The codec's name, and whether it's the phone's hardware.
+    private fun describe(codec: MediaCodec): String {
+        val id = runCatching { codec.name }.getOrDefault("?")
+        if (Build.VERSION.SDK_INT < 29) return id
+        return id + if (runCatching { codec.codecInfo.isHardwareAccelerated }.getOrDefault(false)) " (hardware)" else " (software)"
+    }
+
+    /// [failed] gave up before its first picture: the next decoder takes its place, and
+    /// [queue] gives it what [failed] got. False when the session is over, a picture
+    /// had come out, or no decoder is left.
+    private fun replace(failed: MediaCodec, cause: Exception): Boolean {
+        synchronized(swap) {
+            if (!running.get()) return false
+            if (decoder !== failed) return true
+            if (settled) return false
+            Logs.add("Display decoder: $name stopped before its first picture ($cause)")
+            runCatching { failed.release() }
+            decoder = open() ?: return false
+            return true
+        }
     }
 
     private fun readLoop() {
@@ -96,31 +191,62 @@ class DisplayReceiver(
 
     /// One whole picture (or SPS+PPS, as codec config) per input buffer, with
     /// one timestamp: a decoder fed slice by slice never sees a full frame.
+    /// Always under [lock].
     private fun queue(unit: ByteArray, config: Boolean) {
+        if (!settled) {
+            given += unit to config
+            givenBytes += unit.size
+        }
+        while (running.get()) {
+            val codec = decoder
+            try {
+                if (fed === codec) {
+                    feed(codec, unit, config)
+                } else {
+                    // It took over: it starts from what the first one got, this unit included.
+                    for ((bytes, isConfig) in given) feed(codec, bytes, isConfig)
+                    fed = codec
+                }
+                break
+            } catch (e: IllegalStateException) {
+                if (!replace(codec, e)) throw e
+            }
+        }
+        // Too much to give again: whatever decodes this stays.
+        if (!settled && givenBytes > GIVEN_MAX) synchronized(swap) { if (decoder === fed) settled = true }
+        if (settled && given.isNotEmpty()) {
+            given.clear()
+            givenBytes = 0
+        }
+    }
+
+    /// Puts [unit] in [codec]'s input, waiting for room there.
+    private fun feed(codec: MediaCodec, unit: ByteArray, config: Boolean) {
         val flags = if (config) MediaCodec.BUFFER_FLAG_CODEC_CONFIG else 0
         while (running.get()) {
-            val index = decoder.dequeueInputBuffer(10_000)
+            val index = codec.dequeueInputBuffer(10_000)
             if (index < 0) continue
-            val buffer = decoder.getInputBuffer(index) ?: return
+            val buffer = codec.getInputBuffer(index) ?: return
             if (unit.size > buffer.capacity()) {
                 Log.w("linksy", "display frame of ${unit.size} bytes doesn't fit, skipped")
-                decoder.queueInputBuffer(index, 0, 0, System.nanoTime() / 1000, 0)
+                codec.queueInputBuffer(index, 0, 0, System.nanoTime() / 1000, 0)
                 return
             }
             buffer.clear()
             buffer.put(unit)
-            decoder.queueInputBuffer(index, 0, unit.size, System.nanoTime() / 1000, flags)
+            codec.queueInputBuffer(index, 0, unit.size, System.nanoTime() / 1000, flags)
             return
         }
     }
 
     private fun renderLoop() {
         val info = MediaCodec.BufferInfo()
-        try {
-            while (running.get()) {
-                when (val index = decoder.dequeueOutputBuffer(info, 10_000)) {
+        while (running.get()) {
+            val codec = decoder
+            try {
+                when (val index = codec.dequeueOutputBuffer(info, 10_000)) {
                     MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                        val f = decoder.outputFormat
+                        val f = codec.outputFormat
                         val w = if (f.containsKey("crop-right")) f.getInteger("crop-right") - f.getInteger("crop-left") + 1
                         else f.getInteger(MediaFormat.KEY_WIDTH)
                         val h = if (f.containsKey("crop-bottom")) f.getInteger("crop-bottom") - f.getInteger("crop-top") + 1
@@ -128,11 +254,15 @@ class DisplayReceiver(
                         producer.setSize(w, h)
                         onSize(w, h)
                     }
-                    in 0..Int.MAX_VALUE -> decoder.releaseOutputBuffer(index, true)
+                    in 0..Int.MAX_VALUE -> {
+                        codec.releaseOutputBuffer(index, true)
+                        if (!settled) synchronized(swap) { if (decoder === codec) settled = true }
+                    }
                 }
+            } catch (e: Exception) {
+                if (!running.get()) return
+                if (!replace(codec, e)) return end("display decoder stopped", e)
             }
-        } catch (e: Exception) {
-            if (running.get()) Log.w("linksy", "display decoder stopped", e)
         }
     }
 
@@ -149,12 +279,20 @@ class DisplayReceiver(
         input.join(300)
         output.join(300)
         idle.join(300)
-        runCatching { decoder.stop() }
-        runCatching { decoder.release() }
+        synchronized(swap) {
+            runCatching { decoder.stop() }
+            runCatching { decoder.release() }
+        }
         producer.release()
     }
 
     private companion object {
+        const val MIME = MediaFormat.MIMETYPE_VIDEO_AVC
+
+        /// How much is kept to give a decoder that takes over: several seconds of a
+        /// busy screen. A decoder that took more without a picture isn't replaced.
+        const val GIVEN_MAX = 16 * 1024 * 1024
+
         /// Quiet this long, the frame so far is whole: about a frame at 50 fps,
         /// and longer than the gaps inside one frame on Wi-Fi.
         const val QUIET_NS = 20_000_000L
