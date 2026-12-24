@@ -558,6 +558,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Sincronizza appunti';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Attivo, su $name. Il testo copiato lì arriva qui. Ciò che copi qui va lì quando apri Linksy o tocchi Invia appunti nelle impostazioni rapide.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Disattivato. Attivalo in Linksy su $name: nella pagina di questo telefono, poi Impostazioni.';
+  }
+
+  @override
   String get deviceAwayAll => 'Consenti tutto da fuori casa';
 
   @override

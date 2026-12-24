@@ -546,6 +546,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'クリップボードを同期';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return '$name でオンになっています。$name でコピーしたテキストはここに届きます。ここでコピーした内容は、Linksy を開いたとき、またはクイック設定の「クリップボードを送信」をタップしたときに送られます。';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'オフです。$name の Linksy で、このスマホのページの「設定」からオンにしてください。';
+  }
+
+  @override
   String get deviceAwayAll => '外出先からすべて許可';
 
   @override

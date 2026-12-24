@@ -990,6 +990,24 @@ abstract class AppLocalizations {
   /// **'Text copied on {name} lands here while connected'**
   String deviceGetClipboardDetail(String name);
 
+  /// Row on a computer's settings: the name of the switch on the computer that keeps both clipboards the same. Same words as in Linksy on the computer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Clipboard'**
+  String get deviceSyncClipboard;
+
+  /// Detail of Sync Clipboard while the computer's switch is on; name is the computer. Send clipboard is the Quick Settings tile's name.
+  ///
+  /// In en, this message translates to:
+  /// **'On, on {name}. Text copied there lands here. What you copy here goes there when you open Linksy, or tap Send clipboard in Quick Settings.'**
+  String deviceSyncClipboardOn(String name);
+
+  /// Detail of Sync Clipboard while the computer's switch is off; name is the computer
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Turn it on in Linksy on {name}: this phone\'s page, then Settings.'**
+  String deviceSyncClipboardOff(String name);
+
   /// Switch: allow all features when not on the same network
   ///
   /// In en, this message translates to:

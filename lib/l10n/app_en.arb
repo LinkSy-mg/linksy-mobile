@@ -720,6 +720,28 @@
       }
     }
   },
+  "deviceSyncClipboard": "Sync Clipboard",
+  "@deviceSyncClipboard": {
+    "description": "Row on a computer's settings: the name of the switch on the computer that keeps both clipboards the same. Same words as in Linksy on the computer."
+  },
+  "deviceSyncClipboardOn": "On, on {name}. Text copied there lands here. What you copy here goes there when you open Linksy, or tap Send clipboard in Quick Settings.",
+  "@deviceSyncClipboardOn": {
+    "description": "Detail of Sync Clipboard while the computer's switch is on; name is the computer. Send clipboard is the Quick Settings tile's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceSyncClipboardOff": "Off. Turn it on in Linksy on {name}: this phone's page, then Settings.",
+  "@deviceSyncClipboardOff": {
+    "description": "Detail of Sync Clipboard while the computer's switch is off; name is the computer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deviceAwayAll": "Allow everything from away",
   "@deviceAwayAll": {
     "description": "Switch: allow all features when not on the same network"

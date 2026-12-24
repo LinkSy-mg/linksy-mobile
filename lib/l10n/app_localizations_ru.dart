@@ -563,6 +563,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Синхронизировать буфер обмена';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Включено на $name. Текст, скопированный там, появляется здесь. То, что вы копируете здесь, уходит туда, когда вы открываете Linksy или нажимаете «Отправить буфер обмена» в быстрых настройках.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Выключено. Включите в Linksy на $name: на странице этого телефона, затем «Настройки».';
+  }
+
+  @override
   String get deviceAwayAll => 'Разрешить всё вне дома';
 
   @override

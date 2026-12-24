@@ -554,6 +554,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Sync Clipboard';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'On, on $name. Text copied there lands here. What you copy here goes there when you open Linksy, or tap Send clipboard in Quick Settings.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Off. Turn it on in Linksy on $name: this phone\'s page, then Settings.';
+  }
+
+  @override
   String get deviceAwayAll => 'Allow everything from away';
 
   @override

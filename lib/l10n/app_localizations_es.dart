@@ -557,6 +557,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Sincronizar portapapeles';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Activado, en $name. El texto copiado allí llega aquí. Lo que copias aquí va allí cuando abres Linksy o tocas Enviar portapapeles en los ajustes rápidos.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Desactivado. Actívalo en Linksy en $name: en la página de este teléfono, luego Ajustes.';
+  }
+
+  @override
   String get deviceAwayAll => 'Permitir todo desde fuera';
 
   @override

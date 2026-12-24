@@ -560,6 +560,19 @@ class AppLocalizationsMg extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Ampifanaraho ny clipboard';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Mandeha, ao amin\'i $name. Tonga eto ny soratra adika any. Izay adikanao eto dia mankany rehefa sokafanao i Linksy, na tsindrianao ny Handefa ny clipboard ao amin\'ny Quick Settings.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Maty. Alefaso ao amin\'i Linksy ao amin\'i $name: ao amin\'ny pejin\'ity finday ity, avy eo Fikirana.';
+  }
+
+  @override
   String get deviceAwayAll => 'Avelao avy lavitra ny zava-drehetra';
 
   @override

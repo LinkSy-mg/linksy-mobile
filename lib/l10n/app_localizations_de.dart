@@ -558,6 +558,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Zwischenablage synchronisieren';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'An, auf $name. Dort kopierter Text landet hier. Was du hier kopierst, geht dorthin, wenn du Linksy öffnest oder in den Schnelleinstellungen auf „Zwischenablage senden“ tippst.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Aus. Schalte es in Linksy auf $name ein: auf der Seite dieses Telefons, dann Einstellungen.';
+  }
+
+  @override
   String get deviceAwayAll => 'Alles von unterwegs erlauben';
 
   @override

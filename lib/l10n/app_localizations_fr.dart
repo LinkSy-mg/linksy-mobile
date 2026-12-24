@@ -561,6 +561,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Synchroniser le presse-papiers';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Activé, sur $name. Le texte copié là-bas arrive ici. Ce que vous copiez ici y part quand vous ouvrez Linksy ou touchez Envoyer le presse-papiers dans les réglages rapides.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Désactivé. Activez-le dans Linksy sur $name : sur la page de ce téléphone, puis Réglages.';
+  }
+
+  @override
   String get deviceAwayAll => 'Tout autoriser à distance';
 
   @override

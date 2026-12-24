@@ -539,6 +539,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => '同步剪贴板';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return '已在 $name 上开启。在那边复制的文字会出现在这里。在这里复制的内容，会在你打开 Linksy 或点按快捷设置中的“发送剪贴板”时发送过去。';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return '未开启。请在 $name 的 Linksy 中打开：这部手机的页面，然后进入设置。';
+  }
+
+  @override
   String get deviceAwayAll => '离家时允许全部功能';
 
   @override

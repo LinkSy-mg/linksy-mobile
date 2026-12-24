@@ -557,6 +557,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get deviceSyncClipboard => 'Sincronizar área de transferência';
+
+  @override
+  String deviceSyncClipboardOn(String name) {
+    return 'Ativado, em $name. O texto copiado lá chega aqui. O que você copia aqui vai para lá quando você abre o Linksy ou toca em Enviar área de transferência nas Configurações rápidas.';
+  }
+
+  @override
+  String deviceSyncClipboardOff(String name) {
+    return 'Desativado. Ative no Linksy em $name: na página deste telefone, depois Configurações.';
+  }
+
+  @override
   String get deviceAwayAll => 'Permitir tudo fora de casa';
 
   @override
