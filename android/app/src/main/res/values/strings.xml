@@ -37,5 +37,8 @@
     <string name="snap_to_computer">Snap to Computer</string>
     <string name="copy_to_computer">Copy to Computer</string>
     <string name="snap_no_camera">No camera app on this phone</string>
+    <string name="send_clipboard">Send clipboard</string>
+    <string name="clipboard_no_text">No text on the clipboard</string>
+    <string name="clipboard_secret">Copied as a secret, so not sent. Use Clipboard on the computer\'s page in Linksy.</string>
     <string name="channel_from_computer">From this computer</string>
 </resources>

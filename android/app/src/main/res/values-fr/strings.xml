@@ -37,5 +37,8 @@
     <string name="snap_to_computer">Photo vers l\'ordinateur</string>
     <string name="copy_to_computer">Copier vers l\'ordinateur</string>
     <string name="snap_no_camera">Aucune app appareil photo sur ce téléphone</string>
+    <string name="send_clipboard">Envoyer le presse-papiers</string>
+    <string name="clipboard_no_text">Pas de texte dans le presse-papiers</string>
+    <string name="clipboard_secret">Copié comme secret, donc non envoyé. Utilisez Presse-papiers sur la page de l\'ordinateur dans Linksy.</string>
     <string name="channel_from_computer">De cet ordinateur</string>
 </resources>

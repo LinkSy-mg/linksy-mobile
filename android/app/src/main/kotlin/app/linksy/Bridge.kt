@@ -67,6 +67,7 @@ class Bridge(context: Context, val engine: FlutterEngine) {
             post { channel.invokeMethod("transferAnswer", mapOf("transfer" to transfer, "accept" to accept)) }
         }
         DirectHost.step = { device, step -> post { channel.invokeMethod("directStep", step + ("device" to device)) } }
+        Clip.send = { text -> post { channel.invokeMethod("sendCopied", text) } }
         Push.subscribe()
         // Incoming texts reach Dart here, so computers get them with the screen off too
         Sms.listener = { thread, message ->
@@ -92,6 +93,7 @@ class Bridge(context: Context, val engine: FlutterEngine) {
         PhoneNotifications.posted = null
         PhoneNotifications.removed = null
         DirectHost.step = null
+        Clip.send = null
         Sms.listener = null
         smsWorker.shutdown()
         ShareService.webcamListener = null
@@ -232,6 +234,12 @@ class Bridge(context: Context, val engine: FlutterEngine) {
                 Thread { Clip.pictureJpeg(path).let { post { result.success(it) } } }.start()
             }
             "clipboardFile" -> result.success(Clip.put(app, call.argument<String>("path")!!))
+            "copied" -> result.success(Clip.copied(app))
+            "copiedText" -> result.success(Clip.text(app))
+            "toast" -> {
+                android.widget.Toast.makeText(app, call.arguments as String, android.widget.Toast.LENGTH_LONG).show()
+                result.success(null)
+            }
             "locate" -> Locator.fix(app) { result.success(it) }
             // True in the "sms" build: whether the manifest asks for the SMS permissions.
             "smsBuild" -> result.success(Sms.declared(app))

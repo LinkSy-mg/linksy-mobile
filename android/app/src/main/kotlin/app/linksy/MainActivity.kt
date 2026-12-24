@@ -497,7 +497,8 @@ class MainActivity : FlutterActivity() {
         // Handled once, even if the activity is recreated with this intent.
         setIntent(Intent(Intent.ACTION_MAIN))
         val files = intent.getStringArrayExtra(ShareTarget.EXTRA_FILES)?.toList().orEmpty()
-        val text = intent.getStringExtra(ShareTarget.EXTRA_TEXT)
+        // From the Send clipboard tile, the text waits in [Clip].
+        val text = intent.getStringExtra(ShareTarget.EXTRA_TEXT) ?: Clip.takeHeld()
         val device = intent.getStringExtra(ShareTarget.EXTRA_DEVICE)
         val to = buildMap<String, Any> {
             if (device != null) put("device", device)

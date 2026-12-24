@@ -37,5 +37,8 @@
     <string name="snap_to_computer">Foto al ordenador</string>
     <string name="copy_to_computer">Copiar al ordenador</string>
     <string name="snap_no_camera">No hay app de cámara en este teléfono</string>
+    <string name="send_clipboard">Enviar portapapeles</string>
+    <string name="clipboard_no_text">No hay texto en el portapapeles</string>
+    <string name="clipboard_secret">Se copió como secreto, así que no se envía. Usa Portapapeles en la página del ordenador en Linksy.</string>
     <string name="channel_from_computer">De este ordenador</string>
 </resources>

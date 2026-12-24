@@ -37,5 +37,8 @@
     <string name="snap_to_computer">Снимок на компьютер</string>
     <string name="copy_to_computer">Копировать на компьютер</string>
     <string name="snap_no_camera">На телефоне нет приложения камеры</string>
+    <string name="send_clipboard">Отправить буфер обмена</string>
+    <string name="clipboard_no_text">В буфере обмена нет текста</string>
+    <string name="clipboard_secret">Скопировано как секрет, поэтому не отправлено. Используйте «Буфер обмена» на странице компьютера в Linksy.</string>
     <string name="channel_from_computer">С этого компьютера</string>
 </resources>
