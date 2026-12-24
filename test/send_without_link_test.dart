@@ -26,6 +26,7 @@ class _Node extends DemoNode {
   _Node() : super(name: 'Test Phone', downloadDir: '/downloads');
 
   final posted = <String>[];
+  final called = <String>[];
   final refused = <String>[];
   final ran = <String>[];
   final sent = StreamController<LinksyEvent>.broadcast();
@@ -54,6 +55,12 @@ class _Node extends DemoNode {
     Map<String, Object?> notification,
   ) async {
     posted.add(id);
+    if (id == 'gone') throw const LinksyException('unreachable');
+  }
+
+  @override
+  Future<void> sendCallState(String id, String state) async {
+    called.add(id);
     if (id == 'gone') throw const LinksyException('unreachable');
   }
 
@@ -92,16 +99,20 @@ void main() {
     return (c, node);
   }
 
-  Future<void> notice(WidgetTester tester) async {
+  Future<void> platform(WidgetTester tester, MethodCall call) async {
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
       'app.linksy/platform',
-      const StandardMethodCodec().encodeMethodCall(
-        const MethodCall('phoneNotification', {'key': 'k'}),
-      ),
+      const StandardMethodCodec().encodeMethodCall(call),
       (_) {},
     );
     await settle(tester);
   }
+
+  Future<void> notice(WidgetTester tester) =>
+      platform(tester, const MethodCall('phoneNotification', {'key': 'k'}));
+
+  Future<void> call(WidgetTester tester) =>
+      platform(tester, const MethodCall('callState', 'ringing'));
 
   /// With the controller up, and its timers stopped at the end.
   void test(
@@ -128,10 +139,18 @@ void main() {
     node,
     _,
   ) async {
+    await call(tester);
+    node.called.clear();
+    await call(tester);
+    expect(node.called, ['here', 'reached', 'off', 'far']);
+  });
+
+  test('but not by a notice', (tester, node, _) async {
+    await call(tester);
     await notice(tester);
     node.posted.clear();
     await notice(tester);
-    expect(node.posted, ['here', 'reached', 'off', 'far']);
+    expect(node.posted, ['here', 'reached', 'gone', 'off', 'far']);
   });
 
   test('controls work from away', (tester, node, _) async {
