@@ -1,7 +1,8 @@
 /// This phone's notifications on their way to its computers (docs/protocol.md
 /// §4.5). One a computer couldn't take waits for it, a few at a time and not
-/// for long: it's sent again a moment later, and when that computer connects,
-/// oldest first. One that went away on the phone meanwhile is never sent.
+/// for long, and goes when that computer connects, oldest first. A computer
+/// that isn't there is left alone for a while, not dialed for each one. One
+/// that went away on the phone meanwhile is never sent.
 library;
 
 import 'dart:async';
@@ -12,7 +13,11 @@ import '../core/linksy_node.dart';
 const mirrorKept = 20;
 const mirrorKeptFor = Duration(minutes: 2);
 
-/// A send that failed is tried once more this soon.
+/// A computer that wasn't there isn't dialed again for this long: what comes
+/// for it meanwhile only waits. Then one dial, if something still does.
+const mirrorRestFor = Duration(seconds: 30);
+
+/// A link that broke under a send is tried once more this soon.
 const mirrorRetryAfter = Duration(seconds: 5);
 
 class _Queued {
@@ -22,9 +27,6 @@ class _Queued {
   final Map<String, Object?> body;
   final DateTime at;
   bool sending = false;
-
-  /// It has had its second try.
-  bool retried = false;
 
   /// It failed once for a reason that wasn't the computer being away.
   bool odd = false;
@@ -48,8 +50,14 @@ class MirrorQueue {
   final _flushing = <String>{};
   final _retries = <String, Timer>{};
 
+  /// Computers that weren't there a moment ago, until their rest is over.
+  final _resting = <String, Timer>{};
+
   /// How many wait for computer [id].
   int waiting(String id) => _waiting[id]?.length ?? 0;
+
+  /// Computer [id] wasn't there a moment ago, and isn't dialed for now.
+  bool resting(String id) => _resting.containsKey(id);
 
   bool _old(_Queued n) => now().difference(n.at) > mirrorKeptFor;
 
@@ -63,11 +71,12 @@ class MirrorQueue {
     if (queue.length > mirrorKept) {
       queue.removeAt(queue.first.sending ? 1 : 0);
     }
-    flush(id);
+    if (!resting(id)) flush(id);
   }
 
   /// The notification [key] is gone on the phone. One still waiting for
-  /// computer [id] is dropped: that computer never showed it.
+  /// computer [id] is dropped: that computer never showed it. A computer
+  /// that isn't there isn't dialed to be told.
   void gone(String id, String key, {required bool kept}) {
     final queue = _waiting[id] ?? [];
     final before = queue.length;
@@ -75,16 +84,18 @@ class MirrorQueue {
     final sending = queue.where((n) => n.sending && n.key == key).firstOrNull;
     if (sending != null) {
       sending.gone = kept;
-    } else if (queue.length == before) {
+    } else if (queue.length == before && !resting(id)) {
       remove(id, key, kept).catchError((Object _) {});
     }
   }
 
   /// Sends what waits for computer [id], oldest first, up to the first that
-  /// doesn't go.
+  /// doesn't go, dialing it if it must. Its rest is over by then, or the
+  /// controller says it connected, which ends the rest.
   Future<void> flush(String id) async {
     if (!_flushing.add(id)) return;
     _retries.remove(id)?.cancel();
+    _resting.remove(id)?.cancel();
     try {
       while (true) {
         final queue = _waiting[id];
@@ -108,8 +119,10 @@ class MirrorQueue {
           n.odd = !away;
           if (never || n.gone != null) queue.remove(n);
           if (never) continue;
-          if (queue.any((w) => !w.retried)) {
-            _retries[id] = Timer(mirrorRetryAfter, () => _retry(id));
+          if (away) {
+            _rest(id);
+          } else {
+            _retries[id] = Timer(mirrorRetryAfter, () => flush(id));
           }
           return;
         }
@@ -125,26 +138,30 @@ class MirrorQueue {
     }
   }
 
-  void _retry(String id) {
-    _retries.remove(id);
-    for (final n in _waiting[id] ?? const <_Queued>[]) {
-      n.retried = true;
-    }
-    flush(id);
+  /// Computer [id] isn't there: no dial for a while, then one if something
+  /// still waits for it.
+  void _rest(String id) {
+    _resting.remove(id)?.cancel();
+    _resting[id] = Timer(mirrorRestFor, () {
+      _resting.remove(id);
+      flush(id);
+    });
   }
 
   /// Computer [id] was forgotten.
   void forget(String id) {
     _retries.remove(id)?.cancel();
+    _resting.remove(id)?.cancel();
     _waiting.remove(id)?.clear();
   }
 
   /// Notifications no longer go to the computers.
   void clear() {
-    for (final t in _retries.values) {
+    for (final t in [..._retries.values, ..._resting.values]) {
       t.cancel();
     }
     _retries.clear();
+    _resting.clear();
     for (final queue in _waiting.values) {
       queue.clear();
     }

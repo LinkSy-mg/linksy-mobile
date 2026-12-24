@@ -2053,8 +2053,9 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Notifications on their way: one a computer couldn't take waits for it
-  /// (mirror_queue.dart). They go to every paired computer, one that just failed
-  /// to answer too, and one that doesn't go leaves the others their turn.
+  /// (mirror_queue.dart). They go to every paired computer, and one that
+  /// doesn't go leaves the others their turn. The queue has its own rest for
+  /// a computer that isn't there, shorter than [_resting]'s.
   @visibleForTesting
   late final mirrorQueue = MirrorQueue(
     post: (id, n) async {

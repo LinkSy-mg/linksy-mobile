@@ -144,19 +144,28 @@ void main() {
     expect(node.tried, ['desk+a', 'laptop+a']);
   });
 
-  test('one that doesn\'t go puts no computer to rest', (
+  test('one that doesn\'t go keeps no other message from that computer', (
     tester,
     node,
     c,
   ) async {
     await notice(tester, 'a');
-    await notice(tester, 'b');
-    expect(node.tried.where((t) => t.startsWith('desk')), [
-      'desk+a',
-      'desk+a',
-    ], reason: 'the oldest goes first, each time');
     await platform(tester, 'callState', 'ringing');
     expect(node.calls, ['desk', 'laptop']);
+  });
+
+  test('a burst for a computer that is away dials it once', (
+    tester,
+    node,
+    c,
+  ) async {
+    for (final key in ['a', 'b', 'c', 'd', 'e']) {
+      await notice(tester, key);
+    }
+    expect(node.tried.where((t) => t.startsWith('desk')), ['desk+a']);
+    expect(c.mirrorQueue.resting('desk'), isTrue);
+    expect(c.mirrorQueue.waiting('desk'), 5);
+    expect(node.got, [for (final key in 'abcde'.split('')) 'laptop+$key']);
   });
 
   test('what didn\'t go waits, and goes in order when it connects', (
@@ -174,25 +183,115 @@ void main() {
     await settle(tester);
     expect(desk(node), ['desk+a', 'desk+b', 'desk+c']);
     expect(c.mirrorQueue.waiting('desk'), 0);
+    expect(c.mirrorQueue.resting('desk'), isFalse);
   });
 
-  test('it is tried once more a few seconds later', (tester, node, c) async {
+  test('it is dialed again when the rest is over, not before', (
+    tester,
+    node,
+    c,
+  ) async {
     await notice(tester, 'a');
-    expect(node.tried, ['desk+a', 'laptop+a']);
+    await notice(tester, 'b');
     node.down.clear();
-    await tester.pump(mirrorRetryAfter);
+    await tester.pump(mirrorRestFor - const Duration(seconds: 1));
+    await settle(tester);
+    expect(node.tried.where((t) => t.startsWith('desk')), ['desk+a']);
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+    expect(desk(node), ['desk+a', 'desk+b']);
+    expect(c.mirrorQueue.resting('desk'), isFalse);
+  });
+
+  test('still away, it is dialed once a rest while something waits', (
+    tester,
+    node,
+    c,
+  ) async {
+    var now = DateTime(2026, 12, 24, 10);
+    c.mirrorQueue.now = () => now;
+    Future<void> rest() async {
+      now = now.add(mirrorRestFor);
+      await tester.pump(mirrorRestFor);
+      await settle(tester);
+    }
+
+    int dials() => node.tried.where((t) => t.startsWith('desk')).length;
+
+    await notice(tester, 'a');
+    await rest();
+    expect(dials(), 2);
+    // Many more come: still one dial a rest.
+    for (var i = 0; i < 6; i++) {
+      await notice(tester, 'k$i');
+    }
+    expect(dials(), 2);
+    await rest();
+    expect(dials(), 3);
+    // Nothing waits any more: no dial, and the rest is over.
+    now = now.add(mirrorKeptFor);
+    await rest();
+    expect(dials(), 3);
+    expect(c.mirrorQueue.waiting('desk'), 0);
+    expect(c.mirrorQueue.resting('desk'), isFalse);
+  });
+
+  test('after a quiet while the first one dials at once', (
+    tester,
+    node,
+    c,
+  ) async {
+    await notice(tester, 'a');
+    await gone(tester, 'a');
+    await tester.pump(mirrorRestFor);
+    await settle(tester);
+    expect(node.tried.where((t) => t.startsWith('desk')), ['desk+a']);
+    await notice(tester, 'b');
+    expect(node.tried.where((t) => t.startsWith('desk')), ['desk+a', 'desk+b']);
+  });
+
+  test('one that goes ends the rest at once', (tester, node, c) async {
+    await notice(tester, 'a');
+    expect(c.mirrorQueue.resting('desk'), isTrue);
+    node.connect('desk');
     await settle(tester);
     expect(desk(node), ['desk+a']);
+    // Gone again: the next one is dialed, the old rest doesn't hold it.
+    node.down['desk'] = 'timeout';
+    await notice(tester, 'b');
+    expect(node.tried.where((t) => t.startsWith('desk')), [
+      'desk+a',
+      'desk+a',
+      'desk+b',
+    ]);
   });
 
-  test('once more, not for ever', (tester, node, c) async {
+  test('connected with nothing waiting, its rest is over too', (
+    tester,
+    node,
+    c,
+  ) async {
     await notice(tester, 'a');
-    await tester.pump(mirrorRetryAfter);
+    await gone(tester, 'a');
+    node.connect('desk');
     await settle(tester);
-    await tester.pump(mirrorRetryAfter * 4);
-    await settle(tester);
-    expect(node.tried.where((t) => t == 'desk+a'), hasLength(2));
-    expect(c.mirrorQueue.waiting('desk'), 1);
+    expect(c.mirrorQueue.resting('desk'), isFalse);
+    await notice(tester, 'b');
+    expect(desk(node), ['desk+b']);
+  });
+
+  test('a computer at rest is not dialed for one that went away either', (
+    tester,
+    node,
+    c,
+  ) async {
+    node.down.clear();
+    await notice(tester, 'a');
+    node.down['desk'] = 'unreachable';
+    await notice(tester, 'b');
+    await gone(tester, 'a');
+    expect(node.tried.where((t) => t.startsWith('desk')), ['desk+a', 'desk+b']);
+    expect(node.got, contains('laptop-a'));
   });
 
   test('a newer one with the same key takes its place', (
@@ -283,6 +382,20 @@ void main() {
     node.down.clear();
     await notice(tester, 'b');
     expect(desk(node), ['desk+b']);
+  });
+
+  test('a link that broke is tried again a few seconds later, with no rest', (
+    tester,
+    node,
+    c,
+  ) async {
+    node.down['desk'] = 'other';
+    await notice(tester, 'a');
+    expect(c.mirrorQueue.resting('desk'), isFalse);
+    node.down.clear();
+    await tester.pump(mirrorRetryAfter);
+    await settle(tester);
+    expect(desk(node), ['desk+a']);
   });
 
   test('a link that broke gets one more try, a notification that can\'t go '
