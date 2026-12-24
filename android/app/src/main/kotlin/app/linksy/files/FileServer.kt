@@ -2,6 +2,10 @@ package app.linksy.files
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.SystemClock
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
@@ -18,7 +22,7 @@ import java.nio.ByteBuffer
 /// Answers a computer browsing this phone (docs/protocol.md §4.9) from the one folder
 /// the user chose in Android's picker: `/` is that folder, and the picker's grant
 /// is all it uses. Or, with All files access ([everything]), from the phone's
-/// whole shared storage, as plain files.
+/// whole shared storage and the memory card in it, as plain files.
 class FileServer(private val context: Context) {
     @Volatile var root: Uri? = null
 
@@ -130,14 +134,38 @@ class FileServer(private val context: Context) {
         }
     }
 
-    // All files: the same answers from plain files under [base].
+    // All files: the same answers from plain files under [base], and under each
+    // memory card or USB drive that is in, a folder of `/` (Volumes).
+
+    /// The cards and drives in the phone now, with Android's name for each. All files
+    /// access reaches them like the phone's own storage.
+    private fun cards(): List<Pair<String, File>> {
+        if (Build.VERSION.SDK_INT < 30) return emptyList()
+        val mounted = setOf(Environment.MEDIA_MOUNTED, Environment.MEDIA_MOUNTED_READ_ONLY)
+        return runCatching {
+            context.getSystemService(StorageManager::class.java).storageVolumes
+                .filter { !it.isPrimary && it.state in mounted }
+                .mapNotNull { volume -> volume.directory?.let { volume.getDescription(context).orEmpty() to it } }
+        }.getOrDefault(emptyList())
+    }
+
+    private var known: Triple<File, Long, Volumes>? = null
+
+    /// Where paths lead under [base]. Android is asked again every few seconds: a card
+    /// comes and goes, and a copy asks many times a second.
+    @Synchronized
+    private fun volumes(base: File): Volumes {
+        val now = SystemClock.elapsedRealtime()
+        known?.let { (of, at, volumes) -> if (of == base && now - at < 3000) return volumes }
+        return Volumes(base, cards()).also { known = Triple(base, now, it) }
+    }
 
     private fun handlePlain(id: Long, r: JSONObject, base: File) {
-        val top = base.canonicalFile
-        // Never above the shared storage, whatever the path says.
-        fun at(path: String): File? =
-            File(top, normalize(path).trimStart('/')).canonicalFile.takeIf { it == top || it.path.startsWith(top.path + "/") }
-        fun entry(f: File) = JSONObject().put("name", f.name).put("dir", f.isDirectory)
+        val volumes = volumes(base)
+        val top = volumes.main
+        // Never above the storage a path starts in, whatever it says.
+        fun at(path: String): File? = volumes.at(path)
+        fun entry(f: File, name: String = f.name) = JSONObject().put("name", name).put("dir", f.isDirectory)
             .put("size", if (f.isDirectory) 0 else f.length()).put("modified_ms", f.lastModified())
         val path = r.optString("path", "/")
         when (r.getString("op")) {
@@ -147,11 +175,12 @@ class FileServer(private val context: Context) {
                 if (!dir.isDirectory) return error(id, "That's a file, not a folder.")
                 val entries = JSONArray()
                 dir.listFiles().orEmpty().forEach { entries.put(entry(it)) }
+                if (dir == top) volumes.cards.forEach { (name, card) -> entries.put(entry(card, name)) }
                 reply(id, JSONObject().put("type", "fs_entries").put("entries", entries))
             }
             "stat" -> {
                 val f = at(path)?.takeIf { it.exists() } ?: return notFound(id, path)
-                reply(id, JSONObject().put("type", "fs_entry").put("entry", entry(f)))
+                reply(id, JSONObject().put("type", "fs_entry").put("entry", entry(f, volumes.card(path) ?: f.name)))
             }
             "read" -> {
                 val f = at(path)?.takeIf { it.isFile } ?: return notFound(id, path)
@@ -185,12 +214,16 @@ class FileServer(private val context: Context) {
             "delete" -> {
                 val f = at(path)?.takeIf { it.exists() } ?: return notFound(id, path)
                 if (f == top) return error(id, "The shared folder itself can't be deleted.")
+                if (volumes.card(path) != null) return error(id, "A memory card itself can't be deleted.")
                 if (f.deleteRecursively()) ok(id) else error(id, "Couldn't delete it.")
             }
             "rename" -> {
                 val f = at(path)?.takeIf { it.exists() } ?: return notFound(id, path)
                 val to = at(r.getString("to")) ?: return error(id, "Couldn't move it.")
-                if (f.renameTo(to)) ok(id) else error(id, "Couldn't move it.")
+                if (volumes.card(path) != null || volumes.card(r.getString("to")) != null) {
+                    return error(id, "A memory card itself can't be moved or renamed.")
+                }
+                if (volumes.move(f, to)) ok(id) else error(id, "Couldn't move it.")
             }
             else -> error(id, "This phone can't do that yet.")
         }
