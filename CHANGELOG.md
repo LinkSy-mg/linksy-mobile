@@ -4,6 +4,15 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Sync Clipboard, the phone's side.** With Sync Clipboard turned on for this phone in Linksy on the computer (Linux 0.20.0 or later: the phone's page, then Settings), text you copy there lands on the phone without a message each time. Text you copy on the phone goes to the computer when you open Linksy, and from Copy to Computer. Android lets no app read the clipboard in the background, so it cannot go at the moment you copy. What a password manager copies as a secret is never sent by itself. The computer's page on the phone says whether the switch is on.
+- **A Send clipboard tile for Quick Settings.** One tap sends the text you just copied to the computers that have Sync Clipboard on, from any app, without opening Linksy. Add it from the Quick Settings editor.
+
+### Changed
+
+- Send what you copy (Settings › Connection) sends only what was copied since it last sent, also after Linksy was closed, and leaves out what an app copied as a secret.
+
 ### Fixed
 
 - **Android 7 no longer stops after pairing.** On Android 7 and 7.1, Linksy closed right after pairing with a computer, and again each time it was opened (mobile#41). It also closed when a file was offered while the app wasn't in front. And Ring my phone now vibrates there.
