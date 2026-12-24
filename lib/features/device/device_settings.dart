@@ -137,7 +137,17 @@ class DeviceSettings extends StatelessWidget {
                   onChanged: (v) => c.setPhotoBackup(d.id, v),
                 ),
               ),
-              if (d.features.contains('clipboard_watch'))
+              // A computer with a Sync Clipboard switch decides there (§4.29):
+              // this says what it said.
+              if (d.features.contains('clipboard_sync'))
+                SettingRow(
+                  icon: Ph.clipboard,
+                  title: l10n.deviceSyncClipboard,
+                  caption: c.syncsClipboard(d.id)
+                      ? l10n.deviceSyncClipboardOn(d.name)
+                      : l10n.deviceSyncClipboardOff(d.name),
+                )
+              else if (d.features.contains('clipboard_watch'))
                 SettingRow(
                   icon: Ph.clipboard,
                   title: l10n.deviceGetClipboard,
