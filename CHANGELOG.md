@@ -4,6 +4,14 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Android 7 no longer stops after pairing.** On Android 7 and 7.1, Linksy closed right after pairing with a computer, and again each time it was opened (mobile#41). It also closed when a file was offered while the app wasn't in front. And Ring my phone now vibrates there.
+- **Notifications reach a computer that was away a moment ago.** A computer that didn't answer once got none of the phone's notifications for the next minute, and the one it missed was gone. Now every notification is tried, and what didn't go is sent as soon as the computer is back: the last 20, for up to two minutes, in order. One you dismissed on the phone meanwhile isn't sent.
+- **Viewing a computer's screen on phones whose video decoder gives up at once** (a POCO X4 Pro 5G): Linksy now tries the phone's other decoders, down to Android's own, instead of ending (mobile#26). The Logs page says which one is used.
+- **A memory card shows in the phone's files on the computer.** With Settings › Files on All files, a card or USB drive in the phone is a folder next to the phone's own, under the name Android gives it (Android 11 or later, desktop#93).
+- On Android 10, a computer you forgot no longer stays in the share sheet.
+
 ## [0.3.13] - 2026-12-01
 
 > [!IMPORTANT]
