@@ -30,6 +30,11 @@ class SharedFiles extends SharedIn {
   final List<String> paths;
 }
 
+/// What is on the phone's clipboard, before it is read: when it was copied
+/// (ms; 0 where Android doesn't say, before Android 8), whether it is text,
+/// and whether the app it came from marked it secret, as password managers do.
+typedef Copied = ({int at, bool text, bool sensitive});
+
 /// The few things only Android knows (android/…/MainActivity.kt).
 abstract final class LinksyPlatform {
   static const _channel = MethodChannel('app.linksy/platform');
@@ -40,6 +45,7 @@ abstract final class LinksyPlatform {
   static final _qrCodes = StreamController<String>.broadcast();
   static final _scannerErrors = StreamController<String>.broadcast();
   static final _shares = StreamController<SharedIn>.broadcast();
+  static final _tileCopies = StreamController<String>.broadcast();
   static final _batteries = StreamController<Battery>.broadcast();
   static final _smsReceived =
       StreamController<({String thread, String message})>.broadcast();
@@ -105,6 +111,8 @@ abstract final class LinksyPlatform {
         case 'share':
           final share = _shared(call.arguments);
           if (share != null) _shares.add(share);
+        case 'sendCopied' when call.arguments is String:
+          _tileCopies.add(call.arguments as String);
         case 'smsReceived':
           final a = call.arguments as Map;
           _smsReceived.add((
@@ -872,6 +880,30 @@ abstract final class LinksyPlatform {
   /// Puts the file at [path] on Android's clipboard (an image, a file).
   static Future<bool> clipboardFile(String path) async =>
       await _call<bool>('clipboardFile', {'path': path}) ?? false;
+
+  /// What is on the clipboard, without reading it (Android shows no toast
+  /// for this). Null when nothing is there or Linksy isn't in front.
+  static Future<Copied?> copied() async {
+    final clip = await _call<Map<Object?, Object?>>('copied');
+    if (clip == null) return null;
+    return (
+      at: (clip['at'] as num?)?.toInt() ?? 0,
+      text: clip['text'] == true,
+      sensitive: clip['sensitive'] == true,
+    );
+  }
+
+  /// The clipboard's text. Android 12 and later tell the user it was read.
+  static Future<String?> copiedText() => _call<String>('copiedText');
+
+  /// The text the Send clipboard tile read, for the computers in sync.
+  static Stream<String> get tileCopies {
+    _listen();
+    return _tileCopies.stream;
+  }
+
+  /// A short message over whatever app is on screen.
+  static Future<void> toast(String message) => _call<void>('toast', message);
 
   /// One fresh location fix, or why not (`error`).
   static Future<

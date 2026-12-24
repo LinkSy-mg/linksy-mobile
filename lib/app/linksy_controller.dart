@@ -237,37 +237,25 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   String? get ownPicture => prefs['own_picture'];
   bool watchesClipboard(String id) => prefs['clip_watch.$id'] == 'on';
 
+  /// Computer [id] keeps its Sync Clipboard switch on for this phone
+  /// (§4.29): what it last said with `clipboard_watch`.
+  bool syncsClipboard(String id) => prefs['clip_sync.$id'] == 'on';
+
   /// What's copied goes to connected computers while Linksy is open. Off
   /// until asked for: what's copied can be a password, and Android says so
   /// with a toast each time it's read.
   bool get sendsCopied => prefs['send_copied'] == 'on';
 
-  /// The last text seen on either side, so it isn't sent back or sent twice.
-  String? _lastCopied;
-
   Future<void> setSendsCopied(bool on) async {
     await setPref('send_copied', on ? 'on' : 'off');
     // What's there already isn't news.
-    if (on) _lastCopied = await _copiedNow();
-    notifyListeners();
-  }
-
-  Future<String> _copiedNow() async =>
-      (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-
-  Future<void> _sendCopied() async {
-    if (!sendsCopied) return;
-    // Android lets the app read it once it has the focus.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    final text = await _copiedNow();
-    final last = _lastCopied;
-    _lastCopied = text;
-    if (last == null || text.isEmpty || text == last) return;
-    for (final v in devices) {
-      if (v.trusted && v.reachable && _isComputer(v.device)) {
-        await sendText(v.device.id, text);
+    if (on) {
+      await _setPref('clip_since', '${clipClock()}');
+      if ((await LinksyPlatform.copied())?.at == 0) {
+        _undatedCopy = await LinksyPlatform.copiedText() ?? '';
       }
     }
+    notifyListeners();
   }
 
   /// A picture just taken, for [id]: as a file, and on its clipboard when it
@@ -529,6 +517,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     if (textable) unawaited(_announce());
     _callSub = LinksyPlatform.callStates.listen(_onCall);
     _noticeSub = LinksyPlatform.phoneNotifications.listen(_onPhoneNotification);
+    _tileSub = LinksyPlatform.tileCopies.listen(_sendFromTile);
     _preflightSub = node.preflightCalls.listen(_onPreflight);
     _installSub = LinksyPlatform.appInstalls.listen(_onAppInstall);
     _noticeGoneSub = LinksyPlatform.phoneNotificationsGone.listen(
@@ -1051,6 +1040,221 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     node.watchClipboard(id, on: true).catchError((Object _) {
       _clipWatching.remove(id);
     });
+  }
+
+  /// [id] sends what is copied on it because this phone asked. To a computer
+  /// with a Sync Clipboard switch that is only an ask (§4.29).
+  bool _watched(String id) =>
+      _clipWatching.contains(id) &&
+      !(device(id)?.device.features.contains('clipboard_sync') ?? false);
+
+  // Clipboard sync (§4.29): a computer whose Sync Clipboard switch is on for
+  // this phone gets what is copied here when Linksy can read it: in front,
+  // from Copy to Computer, from the Send clipboard tile. Kept in `prefs`:
+  // `clip_sync.<id>` (what the computer said), `clip_at.<id>` (when what it
+  // has was copied) and `clip_since` (nothing copied before is news to any).
+
+  /// The last text each computer got from here or sent here, so nothing goes
+  /// twice or back. Never on disk.
+  final _clipTold = <String, String>{};
+
+  /// The text last read, where Android doesn't date what's copied (before
+  /// Android 8).
+  String? _undatedCopy;
+
+  /// A device's text on its way onto this phone's clipboard.
+  Future<void> _clipLanding = Future.value();
+  StreamSubscription<String>? _tileSub;
+
+  /// The time in ms, as Android dates what's copied; tests move it.
+  @visibleForTesting
+  int Function() clipClock = () => DateTime.now().millisecondsSinceEpoch;
+
+  /// A computer says what its switch says, at every connection and when it
+  /// changes.
+  void _onClipboardSync(DeviceInfo from, bool on) {
+    final id = from.id;
+    if (!_isComputer(from)) return;
+    if (on != syncsClipboard(id)) {
+      log.add('Sync Clipboard on ${from.name}: ${on ? 'on' : 'off'}');
+      // On from now: what was copied before isn't news to it.
+      final now = clipClock();
+      unawaited(_setPref('clip_at.$id', on ? '$now' : null));
+      unawaited(_setPref('clip_sync.$id', on ? 'on' : null));
+      if (!on) _clipTold.remove(id);
+    }
+    if (on && _onScreen) unawaited(_sendCopied(only: id));
+  }
+
+  /// Paired anew or forgotten: its switch is off again until it says so.
+  Future<void> _forgetClipboard(String id) async {
+    _clipTold.remove(id);
+    for (final key in ['clip_sync.$id', 'clip_at.$id']) {
+      if (prefs.containsKey(key)) await _setPref(key, null);
+    }
+  }
+
+  /// Some computer gets what's copied here by itself.
+  bool get _copies =>
+      sendsCopied || prefs.keys.any((k) => k.startsWith('clip_sync.'));
+
+  bool _copiesTo(String id) {
+    final v = device(id);
+    return v != null &&
+        v.trusted &&
+        _isComputer(v.device) &&
+        (syncsClipboard(id) || sendsCopied);
+  }
+
+  /// The computers that get what's copied when Linksy can read it: those in
+  /// sync, connected or on this network (the relay isn't dialed for a copy),
+  /// and with Send what you copy, every one within reach.
+  List<String> get _copyTargets => [
+    for (final v in devices)
+      if (v.trusted &&
+          _isComputer(v.device) &&
+          (syncsClipboard(v.device.id) && (v.connected || v.nearby) ||
+              sendsCopied && v.reachable))
+        v.device.id,
+  ];
+
+  /// A time kept in [prefs]. One ahead of [now] says nothing: the clock moved.
+  int? _clipTime(String key, int now) {
+    final at = int.tryParse(prefs[key] ?? '');
+    return at != null && at > now ? 0 : at;
+  }
+
+  /// Sends what was copied here since those computers last had this
+  /// clipboard, or [only] the one that just spoke. Android says when a clip
+  /// was copied without it being read, so one that isn't news is left unread,
+  /// and so is one its app marked secret.
+  Future<void> _sendCopied({String? only}) async {
+    if (!_copies) return;
+    // Android lets the app read it once it has the focus.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await _clipLanding;
+    var to = only == null ? _copyTargets : [if (_copiesTo(only)) only];
+    if (to.isEmpty) return;
+    final clip = await LinksyPlatform.copied();
+    if (clip == null || !clip.text || clip.sensitive) return;
+    final dated = clip.at > 0;
+    if (dated) {
+      final now = clipClock();
+      final since = _clipTime('clip_since', now);
+      if (clip.at <= (since ?? 0)) return;
+      final news = <String>[];
+      for (final id in to) {
+        final had = _clipTime('clip_at.$id', now) ?? since;
+        if (had == null) {
+          // The first look ever, Send what you copy being on from before
+          // these were kept: what's there already isn't news.
+          unawaited(_setPref('clip_at.$id', '$now'));
+        } else if (clip.at > had) {
+          news.add(id);
+        }
+      }
+      if (news.isEmpty) return;
+      to = news;
+    }
+    final text = await LinksyPlatform.copiedText() ?? '';
+    if (!dated) {
+      final last = _undatedCopy;
+      _undatedCopy = text;
+      if (last == null || text == last) return;
+    }
+    final fits =
+        text.isNotEmpty && utf8.encode(text).length <= maxClipboardBytes;
+    await Future.wait<void>([
+      for (final id in to)
+        if (fits && text != _clipTold[id])
+          _sendClip(id, text, at: dated ? clip.at : null)
+        else if (dated)
+          _setPref('clip_at.$id', '${clip.at}'),
+    ]);
+  }
+
+  /// [text] onto [id]'s clipboard. A computer that gets what's copied here
+  /// has, from then on, all that was copied before [at] (now, when not given).
+  Future<String?> _sendClip(String id, String text, {int? at}) async {
+    final follows = _copiesTo(id);
+    final told = _clipTold[id];
+    final had = prefs['clip_at.$id'];
+    if (follows) {
+      // Before it goes: a read racing this one sends neither it again nor
+      // something older after it.
+      _clipTold[id] = text;
+      unawaited(_setPref('clip_at.$id', '${at ?? clipClock()}'));
+    }
+    final error = await _run(() => node.sendClipboard(id, text));
+    if (error == null) {
+      _addClip(id, incoming: false, text: text);
+    } else if (follows && _clipTold[id] == text) {
+      // It didn't get there: news again next time.
+      if (told == null) {
+        _clipTold.remove(id);
+      } else {
+        _clipTold[id] = told;
+      }
+      unawaited(_setPref('clip_at.$id', had));
+    }
+    return error;
+  }
+
+  /// A device's text, onto this phone's clipboard.
+  void _onClipboard(DeviceInfo from, String text) {
+    _clipTold[from.id] = text;
+    _undatedCopy = text;
+    _clipLanding = _clipLanding
+        .then((_) => Clipboard.setData(ClipboardData(text: text)))
+        .then((_) async {
+          // Linksy put it there, nobody copied it here: it goes on to no
+          // other computer.
+          if (_copies) await _setPref('clip_since', '${clipClock()}');
+        })
+        .catchError((Object _) {});
+    _addClip(from.id, incoming: true, text: text);
+  }
+
+  /// Clipboard text in [id]'s timeline. Clipboards in sync or watched change
+  /// often: one entry, kept current.
+  void _addClip(String id, {required bool incoming, required String text}) {
+    final last = lastActivity(id);
+    if (last != null &&
+        last.kind == ActivityKind.clipboard &&
+        last.names.isEmpty &&
+        (syncsClipboard(id) || incoming && last.incoming && _watched(id))) {
+      _activity.remove(last);
+    }
+    _addLocal(id, ActivityKind.clipboard, incoming: incoming, text: text);
+  }
+
+  /// The Send clipboard tile, with Linksy out of sight: [text] goes to the
+  /// computers in sync, and Android says what became of it.
+  Future<void> _sendFromTile(String text) async {
+    final asked = DateTime.now();
+    List<DeviceView> synced() => [
+      for (final v in devices)
+        if (v.trusted && _isComputer(v.device) && syncsClipboard(v.device.id))
+          v,
+    ];
+    if (synced().isEmpty) await refresh();
+    final all = synced();
+    // Its switch was kept for a computer that is no longer paired.
+    if (all.isEmpty) return LinksyPlatform.toast(tr.shareSheetNoComputers);
+    // Those within reach; when none is, all of them, to say so.
+    final near = [
+      for (final v in all)
+        if (v.reachable) v,
+    ];
+    await Future.wait([
+      for (final v in near.isEmpty ? all : near)
+        sendText(v.device.id, text).then((error) {
+          // Not much later: by then nobody knows what it is about.
+          if (DateTime.now().difference(asked).inSeconds < 10) {
+            LinksyPlatform.toast(error ?? tr.copySent(v.device.name));
+          }
+        }),
+    ]);
   }
 
   /// One file (an image…) onto [id]'s clipboard, from the share sheet.
@@ -2728,12 +2932,13 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     if (e is TransferStarted && identical(e, raw)) {
       _offeredFiles[e.transfer] = e.files;
     }
-    if (e is ClipboardReceived) _lastCopied = e.text;
     _logEvent(e);
     switch (e) {
       case Connected(:final id):
         refresh().then((_) => _onConnected(id));
       case Paired(:final device):
+        // The computer's switch starts off again, as it does there.
+        unawaited(_forgetClipboard(device.id));
         refresh().then((_) => _tellBattery(device.id, always: true));
       case DeviceFound(:final device):
         // A paired computer came around: tell it the battery.
@@ -2805,10 +3010,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         _onSmsSend(from, clientId, to, text);
       case ClipboardFileReceived(:final from, :final path):
         _onClipboardFile(from, path);
-      case ClipboardWatchChanged():
-        // Android doesn't let apps watch the clipboard in the background,
-        // and this phone doesn't announce `clipboard_watch`.
-        break;
+      case ClipboardWatchChanged(:final from, :final on):
+        _onClipboardSync(from, on);
       case DeviceLost() || DeviceUpdated():
         refresh();
       case MediaStateReceived(:final from, :final state):
@@ -3126,17 +3329,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         });
         _lastSample.remove(transfer);
       case ClipboardReceived(:final from, :final text):
-        Clipboard.setData(ClipboardData(text: text));
-        // Watched clipboards change often: one entry, kept current.
-        final last = lastActivity(from.id);
-        if (_clipWatching.contains(from.id) &&
-            last != null &&
-            last.kind == ActivityKind.clipboard &&
-            last.incoming &&
-            last.names.isEmpty) {
-          _activity.remove(last);
-        }
-        _addLocal(from.id, ActivityKind.clipboard, incoming: true, text: text);
+        _onClipboard(from, text);
       case NotificationReceived(:final from, :final title, :final body):
         _addLocal(from.id, ActivityKind.ping, incoming: true, text: title);
         // On screen the app says it; away, a notification does.
@@ -3203,8 +3396,10 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
           OpenUrlReceived() ||
           LocationReceived():
         _prompts.add(e);
-      // Each change of a watched clipboard would be a snack bar too many.
-      case ClipboardReceived(:final from) when !_clipWatching.contains(from.id):
+      // Each change of a clipboard watched or in sync would be a snack bar
+      // too many.
+      case ClipboardReceived(:final from)
+          when !_watched(from.id) && !syncsClipboard(from.id):
         _prompts.add(e);
       // The webcam's controls, when a computer starts using the camera.
       case SessionStarted(kind: SessionKind.camera) when e.sharing:
@@ -3381,10 +3576,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     if (utf8.encode(text).length > maxClipboardBytes) {
       return tr.ctlClipboardTooMuch;
     }
-    return _run(() async {
-      await node.sendClipboard(deviceId, text);
-      _addLocal(deviceId, ActivityKind.clipboard, incoming: false, text: text);
-    });
+    return _sendClip(deviceId, text);
   }
 
   Future<String?> ping(String deviceId) => _run(() async {
@@ -3762,10 +3954,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     if (utf8.encode(text).length > maxClipboardBytes) {
       return tr.ctlTextTooMuch;
     }
-    return _run(() async {
-      await node.sendClipboard(deviceId, text);
-      _addLocal(deviceId, ActivityKind.clipboard, incoming: false, text: text);
-    });
+    return _sendClip(deviceId, text);
   }
 
   Future<String?> cancel(String transfer) {
@@ -3911,6 +4100,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   Future<String?> forget(String deviceId) async {
     if (pictures.containsKey(deviceId)) await removePicture(deviceId);
     await _forgetDeck(deviceId);
+    await _forgetClipboard(deviceId);
     mirrorQueue.forget(deviceId);
     final error = await _run(() => node.forget(deviceId));
     _activity.removeWhere((a) => a.deviceId == deviceId);
@@ -3965,6 +4155,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     _smsSub?.cancel();
     _callSub?.cancel();
     _noticeSub?.cancel();
+    _tileSub?.cancel();
     _preflightSub?.cancel();
     _installSub?.cancel();
     _noticeGoneSub?.cancel();

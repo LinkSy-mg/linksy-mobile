@@ -160,12 +160,25 @@ class _LinksyAppState extends State<LinksyApp> {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
     final live = near();
-    final to =
+    // Copied text goes to the computers that keep their clipboard in sync
+    // (§4.29), however many are there.
+    final synced = [
+      if (shared is SharedText && shared.quick && shared.device == null)
+        for (final id in live)
+          if (c.syncsClipboard(id)) id,
+    ];
+    final one =
         shared.device ??
         (shared.quick && live.length == 1 ? live.single : null);
-    if (to != null && c.device(to)?.trusted == true) {
-      final message = await sendShared(c, to, shared);
-      if (message != null) _say(message);
+    final to = [
+      for (final id in synced.isEmpty ? [?one] : synced)
+        if (c.device(id)?.trusted == true) id,
+    ];
+    if (to.isNotEmpty) {
+      for (final id in to) {
+        final message = await sendShared(c, id, shared);
+        if (message != null) _say(message);
+      }
       // Back to what was on screen, for a snap or text from another app.
       if (shared.quick && shared.device == null) {
         await LinksyPlatform.toBackground();
