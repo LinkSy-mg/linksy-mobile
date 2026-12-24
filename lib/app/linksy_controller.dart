@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/foundation.dart' show mapEquals, visibleForTesting;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +21,7 @@ import 'app_update.dart';
 import '../ui/format.dart';
 import '../ui/l10n.dart';
 import 'activity.dart';
+import 'mirror_queue.dart';
 import 'network_state.dart';
 import 'platform.dart';
 import 'resume.dart';
@@ -1383,6 +1384,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// A computer connected (again): what it should know straight away.
   void _onConnected(String id) {
+    mirrorQueue.flush(id);
     _watchForNotice(id);
     _tellBattery(id, always: true);
     _tellPicture(id);
@@ -1705,6 +1707,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   /// show their Inbox while this phone announces `notifications` (and scroll
   /// back with `inbox_history`).
   Future<void> _mirror() async {
+    if (!mirroring) mirrorQueue.clear();
     await LinksyPlatform.mirrorNotifications(mirroring);
     await _announce();
   }
@@ -1845,17 +1848,35 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     return gallery;
   }
 
+  /// Notifications on their way: one a computer couldn't take waits for it
+  /// (mirror_queue.dart). They go to every paired computer, one that just failed
+  /// to answer too, and one that doesn't go leaves the others their turn.
+  @visibleForTesting
+  late final mirrorQueue = MirrorQueue(
+    post: (id, n) async {
+      await node.postNotification(id, n);
+      _undialable.remove(id);
+    },
+    remove: (id, key, kept) =>
+        node.removeNotification(id, key, replyKept: kept),
+  );
+
+  Iterable<String> get _pairedComputers => [
+    for (final v in devices)
+      if (v.trusted && _isComputer(v.device)) v.device.id,
+  ];
+
   void _onPhoneNotification(Map<String, Object?> n) {
     if (!mirroring) return;
-    for (final id in _computers) {
-      _dialing(id, () => node.postNotification(id, n));
+    for (final id in _pairedComputers) {
+      mirrorQueue.posted(id, n);
     }
   }
 
   void _onPhoneNotificationGone((String, bool) gone) {
     final (key, kept) = gone;
-    for (final id in _computers) {
-      _dialing(id, () => node.removeNotification(id, key, replyKept: kept));
+    for (final id in _pairedComputers) {
+      mirrorQueue.gone(id, key, kept: kept);
     }
   }
 
@@ -3890,6 +3911,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   Future<String?> forget(String deviceId) async {
     if (pictures.containsKey(deviceId)) await removePicture(deviceId);
     await _forgetDeck(deviceId);
+    mirrorQueue.forget(deviceId);
     final error = await _run(() => node.forget(deviceId));
     _activity.removeWhere((a) => a.deviceId == deviceId);
     _changed();
@@ -3946,6 +3968,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     _preflightSub?.cancel();
     _installSub?.cancel();
     _noticeGoneSub?.cancel();
+    mirrorQueue.clear();
     _answerSub?.cancel();
     _directSub?.cancel();
     _networkSub?.cancel();
