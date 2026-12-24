@@ -61,7 +61,13 @@ class RingPlayer(private val context: Context) {
         }
         if (player == null) Log.w("linksy", "no ring sound played")
         runCatching {
-            vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 600, 400), 0))
+            val pattern = longArrayOf(0, 600, 400)
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(pattern, 0)
+            }
         }
     }
 
