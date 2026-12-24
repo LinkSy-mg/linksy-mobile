@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import kotlin.math.roundToInt
@@ -51,7 +52,9 @@ class Controls(context: Context, private val changed: () -> Unit) {
                 addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
                 addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
             }
-            app.registerReceiver(receiver, filter, null, main, Context.RECEIVER_NOT_EXPORTED.takeIf { android.os.Build.VERSION.SDK_INT >= 33 } ?: 0)
+            // The call that takes flags is Android 8's: before it, the one without (mobile#41).
+            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(receiver, filter, null, main, Context.RECEIVER_NOT_EXPORTED)
+            else app.registerReceiver(receiver, filter, null, main)
             if (torch != null) cameras.registerTorchCallback(torchWatch, main)
         } else {
             runCatching { app.unregisterReceiver(receiver) }
