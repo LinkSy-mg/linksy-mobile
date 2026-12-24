@@ -42,7 +42,8 @@ object TransferNotice {
             .setContentText(body)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .setTimeoutAfter(120_000) // the request expires then anyway
+            // The request expires then anyway. Android 8's: on 7 the call isn't there.
+            .apply { if (Build.VERSION.SDK_INT >= 26) setTimeoutAfter(120_000) }
             .addAction(Notification.Action.Builder(null, Lang.str(context, R.string.accept), button(true)).build())
             .addAction(Notification.Action.Builder(null, Lang.str(context, R.string.decline), button(false)).build())
             .build()
