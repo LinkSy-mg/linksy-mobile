@@ -49,6 +49,10 @@ class _PhonePageState extends State<PhonePage> {
 
   final _scroll = ScrollController();
 
+  /// One scroll view for both layouts: turning the phone moves it, with its
+  /// place, so [_past] stays true to it.
+  final _pageKey = GlobalKey();
+
   /// Scrolled past the header: back and settings stay in reach, in a bar the
   /// color of the page.
   final _past = ValueNotifier(false);
@@ -150,6 +154,7 @@ class _PhonePageState extends State<PhonePage> {
               SidePanes(
                 pane: _Header(view: view, pane: true),
                 page: CustomScrollView(
+                  key: _pageKey,
                   controller: _scroll,
                   slivers: [
                     SliverToBoxAdapter(
@@ -164,6 +169,7 @@ class _PhonePageState extends State<PhonePage> {
               )
             else
               CustomScrollView(
+                key: _pageKey,
                 controller: _scroll,
                 slivers: [
                   // One sliver, moved up as one over the header's foot: a

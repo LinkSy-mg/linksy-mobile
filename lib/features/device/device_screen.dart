@@ -95,6 +95,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
   /// The page's scroll, for the bar that keeps back and settings in reach.
   final _scroll = ScrollController();
 
+  /// One scroll view for both layouts: turning the phone moves it, with its
+  /// place, and [_scroll] never has two.
+  final _pageKey = GlobalKey();
+
   String get deviceId => widget.deviceId;
 
   // A computer's players show here while the page is open.
@@ -213,6 +217,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
               SidePanes(
                 pane: _Hero(view: view, pane: true),
                 page: CustomScrollView(
+                  key: _pageKey,
                   controller: _scroll,
                   slivers: [
                     SliverToBoxAdapter(
@@ -227,6 +232,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
               )
             else
               CustomScrollView(
+                key: _pageKey,
                 controller: _scroll,
                 slivers: [
                   // One box, so the actions paint over the hero they overlap.
