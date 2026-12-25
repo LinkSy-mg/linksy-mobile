@@ -330,9 +330,12 @@ class MainActivity : FlutterActivity() {
             else it.getParcelableExtra(android.hardware.usb.UsbManager.EXTRA_ACCESSORY)
         }
         val before = UsbBridge.current
-        val port = if (accessory != null) UsbBridge.open(this, accessory) else UsbBridge.openAttached(this)
+        val port = if (accessory != null) UsbBridge.open(this, accessory, plugged = true) else UsbBridge.openAttached(this)
         if (port != null && UsbBridge.current !== before) {
-            channel?.invokeMethod("usbPort", port)
+            // One more try at a computer that said nothing goes without a word.
+            val again = UsbBridge.current?.again == true
+            channel?.invokeMethod(if (again) "usbPortAgain" else "usbPort", port)
+            if (again) return port
             // The step people get stuck on: show Linksy, now on the cable.
             if (!resumed) runCatching {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK))

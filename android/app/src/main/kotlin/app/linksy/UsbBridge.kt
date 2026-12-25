@@ -23,10 +23,16 @@ import java.io.FileOutputStream
 /// the rest of a USB request). Closing it here also wakes a read still waiting,
 /// so the accessory is let go and can be opened again: when the cable goes,
 /// when the bridge closes (the computer said nothing for 5 s), or for another.
+///
+/// An accessory that never said a word is opened again only after a rest that
+/// grows ([restFor]): Android can keep listing one whose computer is gone, or
+/// whose Linksy is stopped (mobile#42).
 class UsbBridge private constructor(
     private val accessory: UsbAccessory,
     private val file: ParcelFileDescriptor,
     private val mine: ParcelFileDescriptor,
+    /// One more try at an accessory that said nothing the last time.
+    val again: Boolean,
 ) {
     /// Where the node dials the computer through the cable.
     var port = -1
@@ -58,6 +64,19 @@ class UsbBridge private constructor(
         private const val DETAILED = 40
         private const val SUMMARY_MS = 5_000L
 
+        /// The accessory that said nothing the last time, how many times in
+        /// a row, and when it may be opened again.
+        @Volatile private var silent: UsbAccessory? = null
+        @Volatile private var silentTries = 0
+        @Volatile private var silentUntil = 0L
+
+        /// How long an accessory rests after saying nothing [tries] times in a row.
+        fun restFor(tries: Int): Long = when {
+            tries <= 1 -> 10_000L
+            tries == 2 -> 30_000L
+            else -> 60_000L
+        }
+
         /// Each step once on the Logs page, though the app checks every 1.5 s.
         @Volatile private var said: String? = null
 
@@ -70,11 +89,20 @@ class UsbBridge private constructor(
         /// Opens [accessory]; returns the bridge's port, or null. Without
         /// permission (no "open with" prompt was shown or answered, as on
         /// realme/ColorOS) it asks, and [ACTION_PERMISSION] comes back.
-        fun open(context: Context, accessory: UsbAccessory): Int? {
+        /// [plugged]: Android just said it was plugged in, so it's tried now.
+        fun open(context: Context, accessory: UsbAccessory, plugged: Boolean = false): Int? {
             if (!isLinksy(accessory)) return null
             current?.let {
                 if (it.accessory == accessory) return it.port
                 it.close("another accessory")
+            }
+            if (plugged) {
+                silent = null
+            } else if (!cableConnected(context)) {
+                say("Android lists a computer, but nothing is on the USB port")
+                return null
+            } else if (accessory == silent && SystemClock.elapsedRealtime() < silentUntil) {
+                return null
             }
             val manager = context.getSystemService(Context.USB_SERVICE) as UsbManager
             if (!manager.hasPermission(accessory)) {
@@ -107,7 +135,7 @@ class UsbBridge private constructor(
             for (end in pair) runCatching {
                 Os.setsockoptInt(end.fileDescriptor, OsConstants.SOL_SOCKET, OsConstants.SO_SNDBUF, 1 shl 20)
             }
-            val bridge = UsbBridge(accessory, file, mine)
+            val bridge = UsbBridge(accessory, file, mine, again = accessory == silent)
             val port = runCatching { NativeCable.bridge(theirs.detachFd(), accessory.version) }
                 .onFailure { say("bridge failed ($it)") }
                 .getOrDefault(-1)
@@ -136,7 +164,11 @@ class UsbBridge private constructor(
             val manager = context.getSystemService(Context.USB_SERVICE) as UsbManager
             val attached = manager.accessoryList.orEmpty()
             current?.let { if (it.accessory !in attached) it.close("no longer attached") }
-            val accessory = attached.firstOrNull(::isLinksy) ?: return null
+            val accessory = attached.firstOrNull(::isLinksy)
+            if (accessory == null) {
+                silent = null
+                return null
+            }
             return open(context, accessory)
         }
 
@@ -145,7 +177,30 @@ class UsbBridge private constructor(
             say("unplugged")
             asking = null
             refused = null
+            silent = null
             current?.close(null)
+        }
+
+        /// False once Android says no computer is on the USB port (a charger,
+        /// or nothing): some phones go on listing the accessory after that.
+        private fun cableConnected(context: Context): Boolean {
+            val state = runCatching {
+                context.registerReceiver(null, android.content.IntentFilter("android.hardware.usb.action.USB_STATE"))
+            }.getOrNull()
+            return state?.getBooleanExtra("connected", true) ?: true
+        }
+
+        /// [accessory]'s bridge ended by itself, having [heard] the computer or not.
+        private fun ended(accessory: UsbAccessory, heard: Boolean) {
+            if (heard) {
+                silent = null
+                return
+            }
+            silentTries = if (silent == accessory) silentTries + 1 else 1
+            silent = accessory
+            val rest = restFor(silentTries)
+            silentUntil = SystemClock.elapsedRealtime() + rest
+            say("the computer said nothing, next try in ${rest / 1000} s")
         }
     }
 
@@ -172,7 +227,7 @@ class UsbBridge private constructor(
         } catch (e: java.io.IOException) {
             "reading stopped ($e)"
         }
-        close(why)
+        close(why, byItself = true)
     }
 
     /// The bridge's writes, each one USB transfer to the computer.
@@ -198,15 +253,18 @@ class UsbBridge private constructor(
         } catch (e: java.io.IOException) {
             "writing stopped ($e)"
         }
-        close(why)
+        close(why, byItself = true)
     }
 
     /// Stops both ways and lets the accessory go; [why] goes to the Logs page.
-    fun close(why: String?) {
+    /// [byItself]: it ended without the cable being pulled or another taking over.
+    fun close(why: String?, byItself: Boolean = false) {
         synchronized(this) {
             if (closed) return
             closed = true
         }
+        // Before it can be opened again.
+        if (byItself) ended(accessory, heard = counts.bytesIn > 0)
         if (current === this) current = null
         if (why != null) log("$why after ${counts.describe()}")
         // Also wakes a read still waiting on either.
