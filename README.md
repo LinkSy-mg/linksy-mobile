@@ -38,6 +38,16 @@
 
 To update, install a newer APK the same way.
 
+> [!IMPORTANT]
+> **If Play Protect blocks the install.** Linksy can show your phone's notifications on your
+> computer, so Google Play Protect may stop it with "App blocked to protect your device". To
+> install it:
+> 1. Open the Play Store, tap your picture, then **Play Protect**, then the gear at the top right.
+> 2. Turn off **Scan apps with Play Protect**.
+> 3. Install Linksy, then turn scanning back on.
+>
+> Or install it from a computer with a cable: `adb install linksy.apk`.
+
 ---
 
 ## What it does
