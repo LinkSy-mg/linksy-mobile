@@ -21,6 +21,7 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 - **Viewing a computer's screen on phones whose video decoder gives up at once** (a POCO X4 Pro 5G): Linksy now tries the phone's other decoders, down to Android's own, instead of ending (mobile#26). The Logs page says which one is used.
 - **A memory card shows in the phone's files on the computer.** With Settings › Files on All files, a card or USB drive in the phone is a folder next to the phone's own, under the name Android gives it (Android 11 or later, desktop#93).
 - On Android 10, a computer you forgot no longer stays in the share sheet.
+- **"Connecting over the USB cable…" no longer comes back every few seconds** when no computer answers on the cable: on a charger after the phone had been on a computer, or with Linksy stopped on that computer (mobile#42). The message also hid what pairing said, so scanning a code seemed to do nothing. Linksy now leaves the port alone while only a charger is on it, tries a silent computer again after 10, 30, then 60 seconds without a word, and no longer offers to pair with a computer that isn't there.
 
 ## [0.3.13] - 2026-12-01
 
