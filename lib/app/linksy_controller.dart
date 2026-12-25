@@ -87,7 +87,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Computers whose clipboard comes here as it changes, while connected.
   final _clipWatching = <String>{};
-  StreamSubscription<int>? _usbSub;
+  StreamSubscription<(int, bool)>? _usbSub;
   StreamSubscription<String>? _logSub;
 
   List<DeviceView> devices = const [];
@@ -905,7 +905,9 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     addListener(_shareTargets);
     _shareTargets();
-    _usbSub = LinksyPlatform.usbPorts.listen(_onUsb);
+    _usbSub = LinksyPlatform.usbPorts.listen(
+      (usb) => _onUsb(usb.$1, again: usb.$2),
+    );
     _controlsSub = LinksyPlatform.controlsChanges.listen(
       (_) => _controlsMoved(),
     );
@@ -1536,20 +1538,23 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   /// that isn't paired to offer pairing with.
   Stream<UsbNews> get usbNews => _usbNews.stream;
 
-  void _onUsb(int port) {
+  void _onUsb(int port, {bool again = false}) {
     if (port == _usbPort) return;
     _usbPort = port;
-    unawaited(_dialCable(port));
+    unawaited(_dialCable(port, quiet: again));
   }
 
   /// Dials the computer on the cable, a few times: a cable can take a moment
   /// to carry anything. Pairing is offered only once a computer says it
   /// doesn't know this phone, or nobody answers at all (a phone already
   /// paired over Wi-Fi used to be offered pairing after one failed try).
-  Future<void> _dialCable(int port, {int tries = 3}) async {
+  /// [quiet]: one more try at a computer that said nothing, without a word.
+  /// A bridge that closed meanwhile ends it: nothing is there to dial or
+  /// pair with (mobile#42).
+  Future<void> _dialCable(int port, {int tries = 3, bool quiet = false}) async {
     final address = '127.0.0.1:$port';
     log.add('USB cable: dialing the computer');
-    _usbNews.add(const UsbDialing());
+    if (!quiet) _usbNews.add(const UsbDialing());
     for (var attempt = 1; ; attempt++) {
       try {
         await node.connectAddress(address).timeout(const Duration(seconds: 6));
@@ -1567,6 +1572,11 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         if (_usbPort != port) return;
         final notPaired = e is LinksyException && e.kind == 'not_paired';
         log.add('USB cable: try $attempt failed ($e)');
+        if (!notPaired && await LinksyPlatform.usbPort() != port) {
+          log.add('USB cable: nobody answered, the bridge closed');
+          if (_usbPort == port) _usbPort = null;
+          return;
+        }
         if (notPaired || attempt >= tries) {
           // No paired computer answers: maybe one to pair (desktop 0.8.0
           // switches phones that aren't paired yet).

@@ -59,7 +59,7 @@ abstract final class LinksyPlatform {
       StreamController<(String, Map<String, Object?>)>.broadcast();
   static final _openWebcam = StreamController<String>.broadcast();
   static final _transferAnswers = StreamController<(String, bool)>.broadcast();
-  static final _usbPorts = StreamController<int>.broadcast();
+  static final _usbPorts = StreamController<(int, bool)>.broadcast();
   static final _controlsChanges = StreamController<void>.broadcast();
   static final _screenRotations = StreamController<(String, int)>.broadcast();
   static final _networkChanges =
@@ -165,7 +165,9 @@ abstract final class LinksyPlatform {
           final m = call.arguments as Map;
           _screenRotations.add((m['session'] as String, m['degrees'] as int));
         case 'usbPort' when call.arguments is int:
-          _usbPorts.add(call.arguments as int);
+          _usbPorts.add((call.arguments as int, false));
+        case 'usbPortAgain' when call.arguments is int:
+          _usbPorts.add((call.arguments as int, true));
         case 'updateStatus' when call.arguments is String:
           _updateStatuses.add(call.arguments as String);
         case 'mediaAction' when call.arguments is Map:
@@ -930,8 +932,9 @@ abstract final class LinksyPlatform {
   }
 
   /// The local port of the USB cable's bridge each time a computer is
-  /// plugged in as an accessory (docs/protocol.md §4.11).
-  static Stream<int> get usbPorts {
+  /// plugged in as an accessory (docs/protocol.md §4.11), and whether it's
+  /// one more try at a computer that said nothing the last time.
+  static Stream<(int, bool)> get usbPorts {
     _listen();
     return _usbPorts.stream;
   }
