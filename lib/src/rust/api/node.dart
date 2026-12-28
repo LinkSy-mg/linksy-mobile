@@ -37,7 +37,8 @@ abstract class LinksyNode implements RustOpaqueInterface {
 
   bool cancel({required String transfer});
 
-  /// Dials a paired computer at `addr` (the USB cable's bridge, §4.11).
+  /// Dials a paired computer at `addr` (the bridge of the USB cable, §4.11,
+  /// or of Bluetooth, §4.30).
   Future<void> connectAddress({required String address});
 
   /// Connect over the internet now (away from home).
@@ -106,7 +107,7 @@ abstract class LinksyNode implements RustOpaqueInterface {
   /// This device, as `DeviceInfo` JSON.
   String infoJson();
 
-  /// How a device is connected: `usb`, `lan`, `away`, or empty.
+  /// How a device is connected: `usb`, `lan`, `away`, `bluetooth`, or empty.
   String link({required String id});
 
   /// Asks a device where it is, once (§4.14).

@@ -41,6 +41,7 @@ fn kind(e: Error) -> String {
         Error::NotPaired => "not_paired".into(),
         Error::Unsupported => "unsupported".into(),
         Error::NotFromAway => "not_from_away".into(),
+        Error::NeedsWifi => "needs_wifi".into(),
         // A terminal turned down (§4.15): `refused:code:3`, `refused:locked:`.
         Error::Refused { reason, tries_left } => {
             format!("refused:{reason}:{}", tries_left.map(|t| t.to_string()).unwrap_or_default())
@@ -682,7 +683,7 @@ impl LinksyNode {
         run(async move { node.connect_away(&id).await.map(|_| ()) }).await
     }
 
-    /// How a device is connected: `usb`, `lan`, `away`, or empty.
+    /// How a device is connected: `usb`, `lan`, `away`, `bluetooth`, or empty.
     #[frb(sync)]
     pub fn link(&self, id: String) -> String {
         let Ok(id) = fingerprint(&id) else { return String::new() };
@@ -690,11 +691,13 @@ impl LinksyNode {
             Some(Link::Usb) => "usb".into(),
             Some(Link::Lan) => "lan".into(),
             Some(Link::Away) => "away".into(),
+            Some(Link::Bluetooth) => "bluetooth".into(),
             None => String::new(),
         }
     }
 
-    /// Dials a paired computer at `addr` (the USB cable's bridge, §4.11).
+    /// Dials a paired computer at `addr` (the bridge of the USB cable, §4.11,
+    /// or of Bluetooth, §4.30).
     pub async fn connect_address(&self, address: String) -> Result<(), String> {
         let addr: SocketAddr = address.parse().map_err(|_| "invalid:bad address".to_string())?;
         let node = self.node.clone();

@@ -4021,7 +4021,8 @@ class LinksyNodeImpl extends RustOpaque implements LinksyNode {
   bool cancel({required String transfer}) => RustLib.instance.api
       .crateApiNodeLinksyNodeCancel(that: this, transfer: transfer);
 
-  /// Dials a paired computer at `addr` (the USB cable's bridge, §4.11).
+  /// Dials a paired computer at `addr` (the bridge of the USB cable, §4.11,
+  /// or of Bluetooth, §4.30).
   Future<void> connectAddress({required String address}) => RustLib.instance.api
       .crateApiNodeLinksyNodeConnectAddress(that: this, address: address);
 
@@ -4132,7 +4133,7 @@ class LinksyNodeImpl extends RustOpaque implements LinksyNode {
   String infoJson() =>
       RustLib.instance.api.crateApiNodeLinksyNodeInfoJson(that: this);
 
-  /// How a device is connected: `usb`, `lan`, `away`, or empty.
+  /// How a device is connected: `usb`, `lan`, `away`, `bluetooth`, or empty.
   String link({required String id}) =>
       RustLib.instance.api.crateApiNodeLinksyNodeLink(that: this, id: id);
 
