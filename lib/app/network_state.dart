@@ -18,6 +18,12 @@ class NetworkState {
   /// The frequency this phone's Wi-Fi is on, when it's connected.
   int? wifiMhz;
 
+  /// On a network a computer can share: Wi-Fi or a wire. True until Android
+  /// has said.
+  bool get local =>
+      !_primed ||
+      _kinds.values.any((kind) => kind == 'wifi' || kind == 'ethernet');
+
   /// Takes a snapshot (`networks`: `id`, `kind`, `addresses`; `default`;
   /// `wifiMhz`) and says what changed that a link may have been using, in
   /// words for the log, or null when nothing did. The first one is only taken

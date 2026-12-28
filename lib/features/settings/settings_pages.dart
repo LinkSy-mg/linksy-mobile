@@ -138,6 +138,13 @@ List<SettingsHit> settingsIndex(BuildContext context) {
       l.settingsRelayDefault,
     ]),
     SettingsHit(
+      'bluetooth',
+      SettingsArea.connection,
+      Ph.bluetooth,
+      l.settingsBluetooth,
+      [l.settingsBluetoothCaption],
+    ),
+    SettingsHit(
       'direct',
       SettingsArea.connection,
       Ph.arrowsLeftRight,
@@ -250,6 +257,7 @@ String settingsSummary(BuildContext context, SettingsArea area) {
       l.commonSameWifi,
       if (st.away) l.commonAwayFromHome,
       if (c.directOn) 'Wi-Fi Direct',
+      if (c.bluetoothOn) 'Bluetooth',
       if (st.stayConnected) l.settingsStayConnected,
     ],
     SettingsArea.computers => [
@@ -572,6 +580,7 @@ class ConnectionSettings extends StatelessWidget {
               (Ph.globeHemisphereWest, l.commonAwayFromHome, st.away),
               (Ph.arrowsLeftRight, 'Wi-Fi Direct', c.directOn),
               (Ph.usb, l.commonUsbCable, true),
+              (Ph.bluetooth, 'Bluetooth', c.bluetoothOn),
             ],
           ),
         ),
@@ -708,6 +717,24 @@ class ConnectionSettings extends StatelessWidget {
               caption: l.settingsDirectCaption,
               trailing: Switch(value: c.directOn, onChanged: c.setDirectOn),
             ),
+            // Computers with no network in common (§4.30).
+            if (c.bluetoothState != 'none')
+              SettingRow(
+                id: 'bluetooth',
+                icon: Ph.bluetooth,
+                title: l.settingsBluetooth,
+                caption: switch (c.bluetoothState) {
+                  'off' when c.bluetoothOn => l.settingsBluetoothOff,
+                  'denied' when c.bluetoothOn => l.settingsBluetoothDenied,
+                  'unpaired' when c.bluetoothOn => l.settingsBluetoothUnpaired,
+                  _ => l.settingsBluetoothCaption,
+                },
+                onTap: c.bluetoothOn ? c.fixBluetooth : null,
+                trailing: Switch(
+                  value: c.bluetoothOn,
+                  onChanged: c.setBluetoothOn,
+                ),
+              ),
           ],
         ),
       ],

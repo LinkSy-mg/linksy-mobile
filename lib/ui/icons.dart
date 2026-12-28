@@ -134,6 +134,7 @@ abstract final class Ph {
   static const clockClockwise = IconData(0xe19e, fontFamily: 'PhosphorRegular');
   static const microphone = IconData(0xe326, fontFamily: 'PhosphorRegular');
   static const mapPin = IconData(0xe316, fontFamily: 'PhosphorRegular');
+  static const bluetooth = IconData(0xe0da, fontFamily: 'PhosphorRegular');
   static const usb = IconData(0xe956, fontFamily: 'PhosphorRegular');
   static const globeHemisphereWest = IconData(
     0xe28c,

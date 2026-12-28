@@ -3636,4 +3636,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get smsAskDont => 'Не отправлять';
+
+  @override
+  String get settingsBluetooth => 'Bluetooth без Wi-Fi';
+
+  @override
+  String get settingsBluetoothCaption =>
+      'Уведомления, буфер обмена и небольшие файлы. Больше расход заряда.';
+
+  @override
+  String get settingsBluetoothOff => 'Включите Bluetooth на этом телефоне.';
+
+  @override
+  String get settingsBluetoothDenied =>
+      'Разрешите Linksy доступ к «Устройствам поблизости».';
+
+  @override
+  String get settingsBluetoothUnpaired =>
+      'Сначала создайте пару с компьютером в настройках Bluetooth Android.';
+
+  @override
+  String get commonConnectedByBluetooth => 'Подключено по Bluetooth';
+
+  @override
+  String get errorNeedsWifi =>
+      'Bluetooth слишком медленный для этого. Используйте одну сеть Wi-Fi или USB-кабель.';
 }

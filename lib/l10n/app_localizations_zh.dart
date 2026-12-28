@@ -3458,4 +3458,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get smsAskDont => '不发送';
+
+  @override
+  String get settingsBluetooth => '无 Wi-Fi 时使用蓝牙';
+
+  @override
+  String get settingsBluetoothCaption => '通知、剪贴板和小文件。耗电更多。';
+
+  @override
+  String get settingsBluetoothOff => '请打开这部手机的蓝牙。';
+
+  @override
+  String get settingsBluetoothDenied => '请允许 Linksy 使用“附近的设备”。';
+
+  @override
+  String get settingsBluetoothUnpaired => '请先在 Android 的蓝牙设置中与电脑配对。';
+
+  @override
+  String get commonConnectedByBluetooth => '已通过蓝牙连接';
+
+  @override
+  String get errorNeedsWifi => '蓝牙速度太慢，无法执行此操作。请使用同一 Wi-Fi 或 USB 数据线。';
 }

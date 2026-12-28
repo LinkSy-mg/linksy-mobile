@@ -494,6 +494,7 @@ String presenceLabel(Presence p) => switch (p) {
 /// network.
 String linkWords(DeviceView v) => switch (v) {
   DeviceView(connected: true, usb: true) => tr.commonUsbCable,
+  DeviceView(connected: true, bluetooth: true, direct: false) => 'Bluetooth',
   DeviceView(connected: true, direct: true) => tr.routeDirect,
   DeviceView(connected: true, away: true) => tr.commonAwayFromHome,
   DeviceView(presence: Presence.notNearby) => tr.commonNotNearby,
@@ -502,6 +503,7 @@ String linkWords(DeviceView v) => switch (v) {
 
 String presenceText(DeviceView v) => switch (v) {
   DeviceView(connected: true, usb: true) => tr.commonConnectedByUsb,
+  DeviceView(connected: true, bluetooth: true) => tr.commonConnectedByBluetooth,
   DeviceView(connected: true, away: true) => tr.commonConnectedAway,
   _ => presenceLabel(v.presence),
 };

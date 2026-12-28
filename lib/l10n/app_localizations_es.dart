@@ -3612,4 +3612,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get smsAskDont => 'No enviar';
+
+  @override
+  String get settingsBluetooth => 'Bluetooth sin Wi-Fi';
+
+  @override
+  String get settingsBluetoothCaption =>
+      'Notificaciones, portapapeles y archivos pequeños. Gasta más batería.';
+
+  @override
+  String get settingsBluetoothOff => 'Activa el Bluetooth en este teléfono.';
+
+  @override
+  String get settingsBluetoothDenied =>
+      'Permite «Dispositivos cercanos» a Linksy.';
+
+  @override
+  String get settingsBluetoothUnpaired =>
+      'Vincula antes el ordenador en los ajustes de Bluetooth de Android.';
+
+  @override
+  String get commonConnectedByBluetooth => 'Conectado por Bluetooth';
+
+  @override
+  String get errorNeedsWifi =>
+      'El Bluetooth es demasiado lento para esto. Usa el mismo Wi-Fi o el cable USB.';
 }

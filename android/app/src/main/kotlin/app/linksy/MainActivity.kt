@@ -216,6 +216,11 @@ class MainActivity : FlutterActivity() {
                 "microphone" -> requestPermission(Manifest.permission.RECORD_AUDIO, REQUEST_MICROPHONE, result)
                 "location" -> requestPermission(Manifest.permission.ACCESS_FINE_LOCATION, REQUEST_LOCATION, result)
                 "nearby" -> requestPermission(DirectHost.permission(), REQUEST_NEARBY, result)
+                "bluetooth" -> if (Build.VERSION.SDK_INT >= 31) {
+                    requestPermission(Manifest.permission.BLUETOOTH_CONNECT, REQUEST_BLUETOOTH, result)
+                } else {
+                    result.success(true)
+                }
                 "sms" -> requestSms(result)
                 "notifications" -> if (Build.VERSION.SDK_INT >= 33) {
                     requestPermission(Manifest.permission.POST_NOTIFICATIONS, REQUEST_NOTIFICATIONS, result)
@@ -861,6 +866,7 @@ class MainActivity : FlutterActivity() {
         const val REQUEST_LOCATION = 49
         const val REQUEST_DIRECT = 50
         const val REQUEST_NEARBY = 51
+        const val REQUEST_BLUETOOTH = 56
         const val REQUEST_PICK = 44
         const val REQUEST_FOLDER = 45
         const val REQUEST_SEND_FOLDER = 54

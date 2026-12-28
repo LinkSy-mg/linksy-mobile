@@ -68,6 +68,9 @@ class Bridge(context: Context, val engine: FlutterEngine) {
         }
         DirectHost.step = { device, step -> post { channel.invokeMethod("directStep", step + ("device" to device)) } }
         Clip.send = { text -> post { channel.invokeMethod("sendCopied", text) } }
+        BluetoothLink.closed = { address -> post { channel.invokeMethod("bluetoothClosed", address) } }
+        BluetoothLink.changed = { post { channel.invokeMethod("bluetoothChanged", null) } }
+        BluetoothLink.watch(app)
         Push.subscribe()
         // Incoming texts reach Dart here, so computers get them with the screen off too
         Sms.listener = { thread, message ->
@@ -94,6 +97,8 @@ class Bridge(context: Context, val engine: FlutterEngine) {
         PhoneNotifications.removed = null
         DirectHost.step = null
         Clip.send = null
+        BluetoothLink.closed = null
+        BluetoothLink.changed = null
         Sms.listener = null
         smsWorker.shutdown()
         ShareService.webcamListener = null
@@ -344,6 +349,24 @@ class Bridge(context: Context, val engine: FlutterEngine) {
                     val bytes = PhoneMedia.thumb(app, id, video, 256)
                     post { result.success(bytes) }
                 }.start()
+            }
+            "bluetoothState" -> result.success(BluetoothLink.state(app))
+            "bluetoothComputers" -> result.success(BluetoothLink.computers(app))
+            "bluetoothOpen" -> BluetoothLink.open(app, call.argument<String>("address")!!) { port ->
+                post { result.success(port) }
+            }
+            "bluetoothClose" -> {
+                when (val address = call.argument<String>("address")) {
+                    null -> BluetoothLink.closeAll()
+                    else -> BluetoothLink.close(address)
+                }
+                result.success(null)
+            }
+            "bluetoothSettings" -> {
+                runCatching {
+                    app.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                result.success(null)
             }
             "controlsRead" -> result.success(controls().read())
             "controlsSet" -> result.success(controls().apply(call.arguments as Map<*, *>))

@@ -25,6 +25,7 @@ DeviceView deviceViewFromJson(Json j) => DeviceView(
     _ => null,
   },
   usb: j['usb'] as bool? ?? false,
+  bluetooth: j['bluetooth'] as bool? ?? false,
   away: j['away'] as bool? ?? false,
   awayAll: j['away_all'] as bool? ?? false,
   awayUntil: switch (j['away_until']) {

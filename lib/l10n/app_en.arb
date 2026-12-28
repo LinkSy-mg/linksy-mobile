@@ -4444,5 +4444,33 @@
   "smsAskSend": "Send",
   "@smsAskSend": {"description": "Texts from a computer (sms build)"},
   "smsAskDont": "Don't send",
-  "@smsAskDont": {"description": "Texts from a computer (sms build)"}
+  "@smsAskDont": {"description": "Texts from a computer (sms build)"},
+  "settingsBluetooth": "Bluetooth without Wi-Fi",
+  "@settingsBluetooth": {
+    "description": "Setting: reach a computer over Bluetooth when they share no network"
+  },
+  "settingsBluetoothCaption": "Notifications, the clipboard and small files. Uses more battery.",
+  "@settingsBluetoothCaption": {
+    "description": "Caption of that setting"
+  },
+  "settingsBluetoothOff": "Turn on Bluetooth on this phone.",
+  "@settingsBluetoothOff": {
+    "description": "Caption when the phone's Bluetooth is off"
+  },
+  "settingsBluetoothDenied": "Allow “Nearby devices” for Linksy.",
+  "@settingsBluetoothDenied": {
+    "description": "Caption when the Nearby devices permission is missing; the name is Android's own"
+  },
+  "settingsBluetoothUnpaired": "Pair the computer in Android's Bluetooth settings first.",
+  "@settingsBluetoothUnpaired": {
+    "description": "Caption when no computer is paired in Android's settings"
+  },
+  "commonConnectedByBluetooth": "Connected by Bluetooth",
+  "@commonConnectedByBluetooth": {
+    "description": "How a device is connected"
+  },
+  "errorNeedsWifi": "Bluetooth is too slow for this. Use the same Wi-Fi or the USB cable.",
+  "@errorNeedsWifi": {
+    "description": "Error: a screen, camera or microphone asked for over Bluetooth"
+  }
 }

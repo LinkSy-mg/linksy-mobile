@@ -17,6 +17,7 @@ String routeLine(SendPlan plan) {
       'direct' => l.routeDirect,
       'away' => l.routeAway,
       'usb' => l.routeUsb,
+      'bluetooth' => 'Bluetooth',
       _ => l.routeLan,
     },
     // Too quick to be worth a guess.

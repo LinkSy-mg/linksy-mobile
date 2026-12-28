@@ -979,5 +979,12 @@
   "smsAskTo": "Кому: {to}",
   "smsAskAlways": "Больше не спрашивать для {name}",
   "smsAskSend": "Отправить",
-  "smsAskDont": "Не отправлять"
+  "smsAskDont": "Не отправлять",
+  "settingsBluetooth": "Bluetooth без Wi-Fi",
+  "settingsBluetoothCaption": "Уведомления, буфер обмена и небольшие файлы. Больше расход заряда.",
+  "settingsBluetoothOff": "Включите Bluetooth на этом телефоне.",
+  "settingsBluetoothDenied": "Разрешите Linksy доступ к «Устройствам поблизости».",
+  "settingsBluetoothUnpaired": "Сначала создайте пару с компьютером в настройках Bluetooth Android.",
+  "commonConnectedByBluetooth": "Подключено по Bluetooth",
+  "errorNeedsWifi": "Bluetooth слишком медленный для этого. Используйте одну сеть Wi-Fi или USB-кабель."
 }

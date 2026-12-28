@@ -979,5 +979,12 @@
   "smsAskTo": "Ho an'i {to}",
   "smsAskAlways": "Aza manontany intsony ho an'i {name}",
   "smsAskSend": "Alefa",
-  "smsAskDont": "Aza alefa"
+  "smsAskDont": "Aza alefa",
+  "settingsBluetooth": "Bluetooth raha tsy misy Wi-Fi",
+  "settingsBluetoothCaption": "Fampandrenesana, clipboard ary rakitra kely. Mandany bateria kokoa.",
+  "settingsBluetoothOff": "Alefaso ny Bluetooth amin'ity finday ity.",
+  "settingsBluetoothDenied": "Avelao ny “Fitaovana akaiky” ho an'i Linksy.",
+  "settingsBluetoothUnpaired": "Ampifandraiso aloha ny solosaina ao amin'ny fikirana Bluetooth an'ny Android.",
+  "commonConnectedByBluetooth": "Mifandray amin'ny Bluetooth",
+  "errorNeedsWifi": "Miadana loatra ny Bluetooth amin'izany. Ampiasao ny Wi-Fi iray ihany na ny tariby USB."
 }

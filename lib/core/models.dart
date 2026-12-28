@@ -89,6 +89,7 @@ class DeviceView {
     required this.nearby,
     this.battery,
     this.usb = false,
+    this.bluetooth = false,
     this.away = false,
     this.awayAll = false,
     this.awayUntil,
@@ -105,6 +106,9 @@ class DeviceView {
 
   /// Connected through the USB cable (docs/protocol.md §4.11).
   final bool usb;
+
+  /// Connected over Bluetooth (§4.30): slow, no screens, camera or sound.
+  final bool bluetooth;
 
   /// Connected away from home, over the internet (§4.13).
   final bool away;
@@ -293,7 +297,7 @@ class TransferRouted extends LinksyEvent {
 
   final String transfer;
 
-  /// `usb`, `direct`, `lan` or `away`.
+  /// `usb`, `direct`, `lan`, `away` or `bluetooth`.
   final String route;
 
   /// It's waiting for a direct link, up to 45 s.
@@ -982,7 +986,7 @@ class SendPlan {
     seconds: j['seconds'] as int?,
   );
 
-  /// `usb`, `direct`, `lan` or `away`, as things stand.
+  /// `usb`, `direct`, `lan`, `away` or `bluetooth`, as things stand.
   final String route;
 
   /// A direct link: `up`, `will` come up first, or `not`.

@@ -979,5 +979,12 @@
   "smsAskTo": "A {to}",
   "smsAskAlways": "Non chiedere più per {name}",
   "smsAskSend": "Invia",
-  "smsAskDont": "Non inviare"
+  "smsAskDont": "Non inviare",
+  "settingsBluetooth": "Bluetooth senza Wi-Fi",
+  "settingsBluetoothCaption": "Notifiche, appunti e file piccoli. Consuma più batteria.",
+  "settingsBluetoothOff": "Attiva il Bluetooth su questo telefono.",
+  "settingsBluetoothDenied": "Consenti “Dispositivi nelle vicinanze” a Linksy.",
+  "settingsBluetoothUnpaired": "Associa prima il computer nelle impostazioni Bluetooth di Android.",
+  "commonConnectedByBluetooth": "Connesso via Bluetooth",
+  "errorNeedsWifi": "Il Bluetooth è troppo lento per questo. Usa lo stesso Wi-Fi o il cavo USB."
 }

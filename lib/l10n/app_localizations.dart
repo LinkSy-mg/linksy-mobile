@@ -5993,6 +5993,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Don\'t send'**
   String get smsAskDont;
+
+  /// Setting: reach a computer over Bluetooth when they share no network
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth without Wi-Fi'**
+  String get settingsBluetooth;
+
+  /// Caption of that setting
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, the clipboard and small files. Uses more battery.'**
+  String get settingsBluetoothCaption;
+
+  /// Caption when the phone's Bluetooth is off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth on this phone.'**
+  String get settingsBluetoothOff;
+
+  /// Caption when the Nearby devices permission is missing; the name is Android's own
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “Nearby devices” for Linksy.'**
+  String get settingsBluetoothDenied;
+
+  /// Caption when no computer is paired in Android's settings
+  ///
+  /// In en, this message translates to:
+  /// **'Pair the computer in Android\'s Bluetooth settings first.'**
+  String get settingsBluetoothUnpaired;
+
+  /// How a device is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connected by Bluetooth'**
+  String get commonConnectedByBluetooth;
+
+  /// Error: a screen, camera or microphone asked for over Bluetooth
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is too slow for this. Use the same Wi-Fi or the USB cable.'**
+  String get errorNeedsWifi;
 }
 
 class _AppLocalizationsDelegate

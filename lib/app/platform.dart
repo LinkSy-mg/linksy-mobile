@@ -61,6 +61,7 @@ abstract final class LinksyPlatform {
   static final _transferAnswers = StreamController<(String, bool)>.broadcast();
   static final _usbPorts = StreamController<(int, bool)>.broadcast();
   static final _controlsChanges = StreamController<void>.broadcast();
+  static final _bluetoothChanges = StreamController<String?>.broadcast();
   static final _screenRotations = StreamController<(String, int)>.broadcast();
   static final _networkChanges =
       StreamController<Map<String, Object?>>.broadcast();
@@ -168,6 +169,10 @@ abstract final class LinksyPlatform {
           _usbPorts.add((call.arguments as int, false));
         case 'usbPortAgain' when call.arguments is int:
           _usbPorts.add((call.arguments as int, true));
+        case 'bluetoothClosed' when call.arguments is String:
+          _bluetoothChanges.add(call.arguments as String);
+        case 'bluetoothChanged':
+          _bluetoothChanges.add(null);
         case 'updateStatus' when call.arguments is String:
           _updateStatuses.add(call.arguments as String);
         case 'mediaAction' when call.arguments is Map:
@@ -630,6 +635,34 @@ abstract final class LinksyPlatform {
     _listen();
     return _controlsChanges.stream;
   }
+
+  /// Bluetooth (§4.30): the address of a computer whose bridge ended, or null
+  /// when Bluetooth came on or a computer came in reach.
+  static Stream<String?> get bluetoothChanges {
+    _listen();
+    return _bluetoothChanges.stream;
+  }
+
+  /// `none`, `denied`, `off`, `unpaired` (no computer in Android's Bluetooth
+  /// settings) or `ready`.
+  static Future<String> bluetoothState() async =>
+      await _call<String>('bluetoothState') ?? 'none';
+
+  /// The addresses of the computers paired in Android's Bluetooth settings.
+  static Future<List<String>> bluetoothComputers() async =>
+      (await _call<List<Object?>>('bluetoothComputers'))?.cast<String>() ??
+      const [];
+
+  /// Connects to Linksy on the computer at [address]: the port of its bridge
+  /// on 127.0.0.3, or null when it doesn't answer.
+  static Future<int?> bluetoothOpen(String address) =>
+      _call<int>('bluetoothOpen', {'address': address});
+
+  static Future<void> bluetoothClose(String address) =>
+      _call<void>('bluetoothClose', {'address': address});
+
+  static Future<void> openBluetoothSettings() =>
+      _call<void>('bluetoothSettings');
 
   /// Android lets Linksy change Do Not Disturb.
   static Future<bool> dndAccess() async =>

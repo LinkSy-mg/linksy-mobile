@@ -18,6 +18,12 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
         android:usesPermissionFlags="neverForLocation"/>
+    <!-- Reaching a computer over Bluetooth when no network is shared (docs/protocol.md
+         §4.30): connecting to one already paired in Android's settings, no scanning.
+         Asked when the user turns it on. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <!-- Scanning the desktop's pairing QR code. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- A computer changing Do Not Disturb, once the user allows it in Android's settings. -->

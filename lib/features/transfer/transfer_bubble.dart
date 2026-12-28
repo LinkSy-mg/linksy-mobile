@@ -828,6 +828,8 @@ class _RoutePillState extends State<_RoutePill>
         Icon(
           v.usb
               ? Ph.usb
+              : v.bluetooth
+              ? Ph.bluetooth
               : v.away
               ? Ph.globe
               : Ph.wifiHigh,

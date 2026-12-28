@@ -979,5 +979,12 @@
   "smsAskTo": "宛先：{to}",
   "smsAskAlways": "{name} には今後確認しない",
   "smsAskSend": "送信",
-  "smsAskDont": "送信しない"
+  "smsAskDont": "送信しない",
+  "settingsBluetooth": "Wi-Fi がないときは Bluetooth",
+  "settingsBluetoothCaption": "通知、クリップボード、小さなファイル。バッテリー消費が増えます。",
+  "settingsBluetoothOff": "このスマートフォンの Bluetooth をオンにしてください。",
+  "settingsBluetoothDenied": "Linksy に「付近のデバイス」を許可してください。",
+  "settingsBluetoothUnpaired": "先に Android の Bluetooth 設定でパソコンをペア設定してください。",
+  "commonConnectedByBluetooth": "Bluetooth で接続中",
+  "errorNeedsWifi": "Bluetooth では遅すぎます。同じ Wi-Fi か USB ケーブルを使ってください。"
 }

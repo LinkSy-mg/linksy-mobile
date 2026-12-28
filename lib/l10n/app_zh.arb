@@ -979,5 +979,12 @@
   "smsAskTo": "发给 {to}",
   "smsAskAlways": "以后不再询问 {name}",
   "smsAskSend": "发送",
-  "smsAskDont": "不发送"
+  "smsAskDont": "不发送",
+  "settingsBluetooth": "无 Wi-Fi 时使用蓝牙",
+  "settingsBluetoothCaption": "通知、剪贴板和小文件。耗电更多。",
+  "settingsBluetoothOff": "请打开这部手机的蓝牙。",
+  "settingsBluetoothDenied": "请允许 Linksy 使用“附近的设备”。",
+  "settingsBluetoothUnpaired": "请先在 Android 的蓝牙设置中与电脑配对。",
+  "commonConnectedByBluetooth": "已通过蓝牙连接",
+  "errorNeedsWifi": "蓝牙速度太慢，无法执行此操作。请使用同一 Wi-Fi 或 USB 数据线。"
 }

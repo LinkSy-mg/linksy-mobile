@@ -3619,4 +3619,30 @@ class AppLocalizationsMg extends AppLocalizations {
 
   @override
   String get smsAskDont => 'Aza alefa';
+
+  @override
+  String get settingsBluetooth => 'Bluetooth raha tsy misy Wi-Fi';
+
+  @override
+  String get settingsBluetoothCaption =>
+      'Fampandrenesana, clipboard ary rakitra kely. Mandany bateria kokoa.';
+
+  @override
+  String get settingsBluetoothOff =>
+      'Alefaso ny Bluetooth amin\'ity finday ity.';
+
+  @override
+  String get settingsBluetoothDenied =>
+      'Avelao ny “Fitaovana akaiky” ho an\'i Linksy.';
+
+  @override
+  String get settingsBluetoothUnpaired =>
+      'Ampifandraiso aloha ny solosaina ao amin\'ny fikirana Bluetooth an\'ny Android.';
+
+  @override
+  String get commonConnectedByBluetooth => 'Mifandray amin\'ny Bluetooth';
+
+  @override
+  String get errorNeedsWifi =>
+      'Miadana loatra ny Bluetooth amin\'izany. Ampiasao ny Wi-Fi iray ihany na ny tariby USB.';
 }

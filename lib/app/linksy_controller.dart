@@ -18,6 +18,7 @@ import '../core/models.dart';
 import '../core/service_info.dart';
 import '../features/phones/selection.dart';
 import 'app_update.dart';
+import 'bluetooth_reach.dart';
 import '../ui/format.dart';
 import '../ui/l10n.dart';
 import 'activity.dart';
@@ -88,6 +89,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   /// Computers whose clipboard comes here as it changes, while connected.
   final _clipWatching = <String>{};
   StreamSubscription<(int, bool)>? _usbSub;
+  StreamSubscription<String?>? _bluetoothSub;
   StreamSubscription<String>? _logSub;
 
   List<DeviceView> devices = const [];
@@ -531,10 +533,12 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     // reports much that no link notices (NetworkState).
     _networkSub = LinksyPlatform.networkChanges.listen((snapshot) {
       final what = networks.update(snapshot);
+      bluetooth.look();
       if (what == null) return;
       log.add('Networks changed: $what');
       _endLeftRemotes();
       node.networkChanged();
+      bluetooth.kick();
     });
     // The Wi-Fi part of a direct link did a step: the other device hears it,
     // except a joiner's own (`joining`, `joined`).
@@ -820,6 +824,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(_readCamera());
       unawaited(refreshDndAccess());
       unawaited(_readUsbHost());
+      unawaited(_readBluetooth());
+      bluetooth.kick();
       unawaited(updates.recheck());
       // Back from Notification access or App info, maybe.
       unawaited(refreshNotificationAccess());
@@ -915,6 +921,10 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_readCamera());
     unawaited(refreshDndAccess());
     _logSub = LinksyPlatform.logs.listen(log.add);
+    _bluetoothSub = LinksyPlatform.bluetoothChanges.listen(_onBluetooth);
+    await _readBluetooth();
+    addListener(bluetooth.look);
+    bluetooth.on = bluetoothOn;
     final usb = await LinksyPlatform.usbPort();
     if (usb != null) _onUsb(usb);
     for (final v in devices) {
@@ -1719,6 +1729,85 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     log.add('Wi-Fi Direct, ${_who(id)}: $what$t');
   }
 
+  // Bluetooth (§4.30), for a computer with no network in common.
+
+  /// Off until turned on: it needs a permission, and the radio.
+  bool get bluetoothOn => prefs['bluetooth'] == 'on';
+
+  /// `none`, `denied`, `off`, `unpaired` or `ready`.
+  String bluetoothState = 'none';
+
+  Future<void> _readBluetooth() async {
+    final now = await LinksyPlatform.bluetoothState();
+    if (now == bluetoothState) return;
+    bluetoothState = now;
+    notifyListeners();
+  }
+
+  /// Turning it on asks for Android's permission; without it it stays off.
+  Future<void> setBluetoothOn(bool on) async {
+    if (on && !await LinksyPlatform.requestPermission('bluetooth')) return;
+    await _setPref('bluetooth', on ? 'on' : null);
+    await _readBluetooth();
+    bluetooth.on = on;
+    notifyListeners();
+    if (on && bluetoothState == 'unpaired') {
+      await LinksyPlatform.openBluetoothSettings();
+    }
+  }
+
+  /// What the switch still needs: the permission, or Android's Bluetooth
+  /// settings to turn it on or pair a computer.
+  Future<void> fixBluetooth() async {
+    if (bluetoothState == 'denied') {
+      await LinksyPlatform.requestPermission('bluetooth');
+      await _readBluetooth();
+      bluetooth.kick();
+    } else {
+      await LinksyPlatform.openBluetoothSettings();
+    }
+  }
+
+  late final bluetooth = BluetoothReach(
+    computers: () => [
+      for (final v in devices)
+        if (v.trusted && _isComputer(v.device)) v,
+    ],
+    onNetwork: () => networks.local,
+    addresses: LinksyPlatform.bluetoothComputers,
+    known: (id) => prefs['bluetooth.$id'],
+    learned: (id, address) {
+      if (prefs['bluetooth.$id'] != address) {
+        unawaited(_setPref('bluetooth.$id', address));
+      }
+    },
+    open: LinksyPlatform.bluetoothOpen,
+    close: LinksyPlatform.bluetoothClose,
+    dial: (port) async {
+      try {
+        await node.connectAddress('127.0.0.3:$port').timeout(bluetoothDialFor);
+        await refresh();
+        return BluetoothDialed.ok;
+      } on Object catch (e) {
+        log.add('Bluetooth: the computer did not connect ($e)');
+        return e is LinksyException && e.kind == 'not_paired'
+            ? BluetoothDialed.stranger
+            : BluetoothDialed.failed;
+      }
+    },
+  );
+
+  void _onBluetooth(String? ended) {
+    if (ended == null) {
+      unawaited(_readBluetooth());
+      bluetooth.kick();
+      return;
+    }
+    bluetooth.closed(ended);
+    // The core drops the connection that went through it now, not after 30 s.
+    if (devices.any((v) => v.bluetooth)) node.networkChanged();
+  }
+
   String _who(String id) => device(id)?.device.name ?? id.substring(0, 8);
 
   /// Transfers in the log: who with, how big, since when.
@@ -1734,6 +1823,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
               ? ''
               : v.usb
               ? ' (USB)'
+              : v.bluetooth
+              ? ' (Bluetooth)'
               : v.away
               ? ' (over the internet)'
               : ' (same Wi-Fi)'}',
@@ -2566,6 +2657,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
         v == null ||
         !v.trusted ||
         !(v.connected || v.nearby) ||
+        // Too slow for it: the next network or cable takes them.
+        v.bluetooth ||
         !backsUpPhotos(id) ||
         photosDeclined(id)) {
       return;
@@ -2950,6 +3043,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
       case Paired(:final device):
         // The computer's switch starts off again, as it does there.
         unawaited(_forgetClipboard(device.id));
+        bluetooth.paired();
         refresh().then((_) => _tellBattery(device.id, always: true));
       case DeviceFound(:final device):
         // A paired computer came around: tell it the battery.
@@ -4149,6 +4243,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     if (pictures.containsKey(deviceId)) await removePicture(deviceId);
     await _forgetDeck(deviceId);
     await _forgetClipboard(deviceId);
+    await _setPref('bluetooth.$deviceId', null);
     mirrorQueue.forget(deviceId);
     final error = await _run(() => node.forget(deviceId));
     _activity.removeWhere((a) => a.deviceId == deviceId);
@@ -4217,6 +4312,8 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     _controlsSub?.cancel();
     _controlsSoon?.cancel();
     _usbSub?.cancel();
+    _bluetoothSub?.cancel();
+    bluetooth.dispose();
     _logSub?.cancel();
     updates.dispose();
     _usbNews.close();

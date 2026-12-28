@@ -337,6 +337,8 @@ class _Hero extends StatelessWidget {
               const Icon(Ph.wifiSlash, size: 13, color: Colors.white54)
             else if (view.connected && view.usb)
               Icon(Ph.usb, size: 13, color: chipColor)
+            else if (view.connected && view.bluetooth)
+              Icon(Ph.bluetooth, size: 13, color: chipColor)
             else if (view.connected && view.away)
               Icon(Ph.globeHemisphereWest, size: 13, color: chipColor)
             else

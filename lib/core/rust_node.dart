@@ -674,6 +674,7 @@ String describeCoreError(String error, String name) {
     'timeout' => tr.errorTimeout(name),
     'not_paired' => tr.errorNotPaired(name),
     'unsupported' => tr.errorUnsupported(name),
+    'needs_wifi' => tr.errorNeedsWifi,
     'not_from_away' => tr.errorNotFromAway(name),
     'invalid' => detail.isEmpty ? tr.errorInvalid : detail,
     _ =>

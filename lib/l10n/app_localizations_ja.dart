@@ -3513,4 +3513,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smsAskDont => '送信しない';
+
+  @override
+  String get settingsBluetooth => 'Wi-Fi がないときは Bluetooth';
+
+  @override
+  String get settingsBluetoothCaption => '通知、クリップボード、小さなファイル。バッテリー消費が増えます。';
+
+  @override
+  String get settingsBluetoothOff => 'このスマートフォンの Bluetooth をオンにしてください。';
+
+  @override
+  String get settingsBluetoothDenied => 'Linksy に「付近のデバイス」を許可してください。';
+
+  @override
+  String get settingsBluetoothUnpaired =>
+      '先に Android の Bluetooth 設定でパソコンをペア設定してください。';
+
+  @override
+  String get commonConnectedByBluetooth => 'Bluetooth で接続中';
+
+  @override
+  String get errorNeedsWifi => 'Bluetooth では遅すぎます。同じ Wi-Fi か USB ケーブルを使ってください。';
 }
