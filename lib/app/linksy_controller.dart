@@ -3740,13 +3740,50 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
     final content = deckContent(layouts);
     _deckThere[id] = content;
     deckDrafts.remove(id);
-    final made = _madeThere(id);
+    var made = _madeThere(id);
+    // Themes removed on the computer since: what names one is its base look.
+    final bases = {
+      for (final t in made?.themes ?? const <DeckThemeDef>[])
+        if (!layouts.themes.any((now) => now.id == t.id)) t.id: t.base,
+    };
+    if (bases.isNotEmpty) {
+      made = _onBases(made!, bases);
+      _deckBases(id, bases);
+    }
     _laid[id] = made != null && _copiesOf(id).contains(content)
         ? made.copyWith(themes: layouts.themes)
         : layouts;
     notifyListeners();
     _write(_deckFile(id), jsonEncode(_laid[id]!.toJson()));
     _syncDeck(id);
+  }
+
+  /// [deck] with each layout whose theme is in [bases] on its base look.
+  DeckLayouts _onBases(DeckLayouts deck, Map<String, String> bases) =>
+      deck.copyWith(
+        layouts: [
+          for (final l in deck.layouts)
+            if (bases[l.theme.id] case final base?)
+              l.copyWith(
+                theme: DeckTheme(id: base, accent: l.theme.accent),
+              )
+            else
+              l,
+        ],
+      );
+
+  /// The same for the deck laid out here and the themes picked here.
+  void _deckBases(String id, Map<String, String> bases) {
+    final here = _deckHere(id);
+    if (here != null && here.layouts.any((l) => bases[l.theme.id] != null)) {
+      _laidHere[id] = _onBases(here, bases);
+      _write(_deckHereFile(id), jsonEncode(_laidHere[id]!.toJson()));
+    }
+    for (final MapEntry(:key, :value) in [...prefs.entries]) {
+      if (key.startsWith('deck_theme.$id.') && bases[value] != null) {
+        unawaited(_setPref(key, bases[value]));
+      }
+    }
   }
 
   /// What the computer had made, kept from before.

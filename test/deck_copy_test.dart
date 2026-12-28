@@ -280,6 +280,77 @@ void main() {
       expect(deckContent(node.saves.single.$2), deckContent(made));
     });
 
+    group('a theme made on the computer', () {
+      final sunset = DeckThemeDef.parse(const {
+        'id': 't:sun',
+        'name': 'Sunset',
+        'base': 'eink',
+        'screen': '#1b1020',
+        'ink': '#ffe9d6',
+        'tile': '#2d1b33',
+        'on': '#ff7a59',
+        'on_ink': '#1b1020',
+      })!;
+      final clock = [t('old', 'clock', 0, 0, 2, 1)];
+
+      test('shows while it is made, and goes with the draft, a new layout or '
+          'the deck closing', () async {
+        final id = node.pc.id;
+        void draft(Object? theme) => node.tell(
+          DeckThemeDraft(from: node.pc, theme: theme as Map<String, Object?>?),
+        );
+        await open(made);
+        draft(sunset.json);
+        await tick();
+        expect(c.deckDrafts[id]?.name, 'Sunset');
+        draft({...sunset.json, 'name': 'Dusk'});
+        await tick();
+        expect(c.deckDrafts[id]?.name, 'Dusk', reason: 'live as it changes');
+        draft(null);
+        await tick();
+        expect(c.deckDrafts[id], isNull);
+        expect(c.deckLayouts(id)!.shown!.theme.id, 'dots');
+        draft(sunset.json);
+        await tick();
+        await open(made.copyWith(version: 4, themes: [sunset]));
+        expect(c.deckDrafts[id], isNull);
+        expect(c.deckThemes(id).map((t) => t.name), ['Sunset']);
+        draft(sunset.json);
+        await tick();
+        await c.closeDeck(id);
+        expect(c.deckDrafts[id], isNull);
+      });
+
+      test('removed there: one picked on the phone is its base look', () async {
+        final id = node.pc.id;
+        await open(made.copyWith(themes: [sunset]));
+        await c.setDeckTheme(id, 'work', 't:sun');
+        await open(made.copyWith(version: 4, themes: [sunset]));
+        expect(c.deckTheme(id, 'work'), 't:sun', reason: 'still there');
+        await open(made.copyWith(version: 5));
+        expect(c.deckTheme(id, 'work'), 'eink');
+      });
+
+      test('removed there: a deck laid out on the phone is its base look, here '
+          'and in the copy the computer keeps', () async {
+        final id = node.pc.id;
+        await open(made.copyWith(themes: [sunset]));
+        await c.saveDeckHere(id, deck(clock, theme: 't:sun'));
+        await tick();
+        expect(node.saves.single.$2.shown!.theme.id, 't:sun');
+        await open(made.copyWith(version: 5));
+        expect(c.deckLayouts(id)!.shown!.theme.id, 'eink');
+        expect(node.saves.last.$2.shown!.theme.id, 'eink');
+        c.dispose();
+        await start();
+        expect(
+          c.deckLayouts(id)!.shown!.theme.id,
+          'eink',
+          reason: 'kept after a restart',
+        );
+      });
+    });
+
     test('stale: again on the computer\'s version; invalid: once, with what '
         'it offers', () async {
       await open(made);
