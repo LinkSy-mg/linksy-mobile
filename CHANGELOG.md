@@ -8,10 +8,11 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 - **Sync Clipboard, the phone's side.** With Sync Clipboard turned on for this phone in Linksy on the computer (Linux 0.20.0 or later: the phone's page, then Settings), text you copy there lands on the phone without a message each time. Text you copy on the phone goes to the computer when you open Linksy, and from Copy to Computer. Android lets no app read the clipboard in the background, so it cannot go at the moment you copy. What a password manager copies as a secret is never sent by itself. The computer's page on the phone says whether the switch is on.
 - **A Send clipboard tile for Quick Settings.** One tap sends the text you just copied to the computers that have Sync Clipboard on, from any app, without opening Linksy. Add it from the Quick Settings editor.
+- **Linksy over Bluetooth.** With no Wi-Fi in common, the phone can reach a computer it is paired with in Android's Bluetooth settings: notifications, the clipboard and the other light things, and files, slowly. Turn on Bluetooth without Wi-Fi in Settings › Connection. Screens, the camera and the microphone still need Wi-Fi or the cable, and those take over by themselves as soon as they're there. The computer needs Linux 0.21.0 or later.
 
 ### Changed
 
-- **Notifications arrive at once.** The link between the phone and a computer that gets its notifications now stays open while both are on the same network. It was closed after a minute of quiet, and the next notification had to find the computer again first. It comes back by itself after a drop or a change of network, and each notification is confirmed by the computer or sent again. Linksy's core is the one of Linux 0.20.0.
+- **Notifications arrive at once.** The link between the phone and a computer that gets its notifications now stays open while both are on the same network. It was closed after a minute of quiet, and the next notification had to find the computer again first. It comes back by itself after a drop or a change of network, and each notification is confirmed by the computer or sent again. Linksy's core is the one of Linux 0.21.0.
 - Send what you copy (Settings › Connection) sends only what was copied since it last sent, also after Linksy was closed, and leaves out what an app copied as a secret.
 
 ### Fixed
@@ -21,6 +22,7 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 - **Viewing a computer's screen on phones whose video decoder gives up at once** (a POCO X4 Pro 5G): Linksy now tries the phone's other decoders, down to Android's own, instead of ending (mobile#26). The Logs page says which one is used.
 - **A memory card shows in the phone's files on the computer.** With Settings › Files on All files, a card or USB drive in the phone is a folder next to the phone's own, under the name Android gives it (Android 11 or later, desktop#93).
 - On Android 10, a computer you forgot no longer stays in the share sheet.
+- **A deck theme removed on the computer leaves the look it was made from.** A layout that had it on the phone turned into Stock instead.
 - **"Connecting over the USB cable…" no longer comes back every few seconds** when no computer answers on the cable: on a charger after the phone had been on a computer, or with Linksy stopped on that computer (mobile#42). The message also hid what pairing said, so scanning a code seemed to do nothing. Linksy now leaves the port alone while only a charger is on it, tries a silent computer again after 10, 30, then 60 seconds without a word, and no longer offers to pair with a computer that isn't there.
 
 ## [0.3.13] - 2026-12-01
