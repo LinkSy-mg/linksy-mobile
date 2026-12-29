@@ -3637,4 +3637,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errorNeedsWifi =>
       'Bluetooth ist dafür zu langsam. Nutze dasselbe WLAN oder das USB-Kabel.';
+
+  @override
+  String get otherBuildMovedTitle =>
+      'Benachrichtigungen fehlen jetzt in dieser Version';
+
+  @override
+  String get otherBuildTitle => 'Dafür brauchst du die Play-Protect-Version';
+
+  @override
+  String get otherBuildBody =>
+      'In manchen Ländern blockiert Google Play Protect die Installation von Apps, die Benachrichtigungen oder SMS lesen können. Deshalb kann diese Linksy-Version das nicht mehr. Die Play-Protect-Version kann beides. Sie wird über diese installiert und behält deine Geräte und Einstellungen. Android fragt dann erneut nach dem Benachrichtigungszugriff.';
+
+  @override
+  String get otherBuildInstall => 'Play-Protect-Version installieren';
+
+  @override
+  String get otherBuildHelp => 'Wenn Google sie blockiert';
+
+  @override
+  String get otherBuildKeep => 'Diese Version behalten';
+
+  @override
+  String get otherBuildAllow =>
+      'Erlaube Linksy, Apps zu installieren, und versuche es noch einmal.';
+
+  @override
+  String get otherBuildSetting =>
+      'Nicht in dieser Linksy-Version. Tippe, um die passende zu holen.';
 }

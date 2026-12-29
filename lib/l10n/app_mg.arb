@@ -986,5 +986,13 @@
   "settingsBluetoothDenied": "Avelao ny “Fitaovana akaiky” ho an'i Linksy.",
   "settingsBluetoothUnpaired": "Ampifandraiso aloha ny solosaina ao amin'ny fikirana Bluetooth an'ny Android.",
   "commonConnectedByBluetooth": "Mifandray amin'ny Bluetooth",
-  "errorNeedsWifi": "Miadana loatra ny Bluetooth amin'izany. Ampiasao ny Wi-Fi iray ihany na ny tariby USB."
+  "errorNeedsWifi": "Miadana loatra ny Bluetooth amin'izany. Ampiasao ny Wi-Fi iray ihany na ny tariby USB.",
+  "otherBuildMovedTitle": "Tsy ao amin'ity version ity intsony ny fampandrenesana",
+  "otherBuildTitle": "Mila ny version Play Protect ity",
+  "otherBuildBody": "Any amin'ny firenena sasany, sakanan'ny Google Play Protect ny fametrahana app afaka mamaky fampandrenesana na SMS, ka tsy manao izany intsony ity version an'ny Linksy ity. Manao azy roa ny version Play Protect. Mipetraka eo ambonin'ity izy ary mitazona ny fitaovanao sy ny fikirakiranao. Hangataka alalana hamaky ny fampandrenesana indray ny Android.",
+  "otherBuildInstall": "Hametraka ny version Play Protect",
+  "otherBuildHelp": "Raha sakanan'ny Google",
+  "otherBuildKeep": "Hitazona ity version ity",
+  "otherBuildAllow": "Avelao hametraka app i Linksy, dia andramo indray.",
+  "otherBuildSetting": "Tsy ao amin'ity version an'ny Linksy ity. Tsindrio mba haka ilay manana azy."
 }

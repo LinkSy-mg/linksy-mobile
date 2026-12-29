@@ -83,10 +83,33 @@ class AppUpdate extends ChangeNotifier {
 
   /// Downloads, checks and installs [available].
   Future<void> run() async {
-    final release = available, dir = _downloads;
-    if (release == null || dir == null || phase == UpdatePhase.downloading) {
-      return;
+    final release = available;
+    if (release != null) await _install(release, sms: _sms);
+  }
+
+  /// Installs the "sms" build over this normal one: the newest release's, if
+  /// it's this version or later (Android refuses an older one).
+  Future<void> switchToSms() async {
+    if (phase == UpdatePhase.downloading) return;
+    phase = UpdatePhase.downloading;
+    progress = 0;
+    failure = null;
+    notifyListeners();
+    final release = await _checker?.refresh(force: true) ?? _checker?.cached();
+    final v = installed;
+    phase = UpdatePhase.idle;
+    if (release == null ||
+        v == null ||
+        !release.hasSms ||
+        isNewer(v, release.version)) {
+      return _fail('network');
     }
+    await _install(release, sms: true);
+  }
+
+  Future<void> _install(AppRelease release, {required bool sms}) async {
+    final dir = _downloads;
+    if (dir == null || phase == UpdatePhase.downloading) return;
     if (!await LinksyPlatform.updatesAllowed()) {
       await LinksyPlatform.allowUpdates();
       return _fail('allow');
@@ -100,7 +123,7 @@ class AppUpdate extends ChangeNotifier {
         release,
         await LinksyPlatform.abi(),
         dir,
-        sms: _sms,
+        sms: sms,
         onProgress: (p) {
           progress = p;
           notifyListeners();

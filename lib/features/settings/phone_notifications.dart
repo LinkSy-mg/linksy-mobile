@@ -6,6 +6,7 @@ import '../../ui/components.dart';
 import '../../ui/l10n.dart';
 import '../../ui/sig.dart';
 import '../../ui/responsive.dart';
+import '../update/other_build.dart';
 
 /// Turns on this phone's notifications on its computers (§4.5). On Android
 /// 13 and up, the steps for a switch Android greys out come first: most
@@ -13,6 +14,8 @@ import '../../ui/responsive.dart';
 /// access page, then the steps if it came back still not allowed.
 Future<void> allowPhoneNotifications(BuildContext context) async {
   final c = LinksyScope.read(context);
+  // The normal build can't: the way to the one that can.
+  if (!c.canMirror) return showOtherBuild(context);
   await c.setPhoneNotifications(true);
   if (c.notificationAccess) return;
   if (c.sdk < 33 &&

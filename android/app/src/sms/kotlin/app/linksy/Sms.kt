@@ -45,6 +45,15 @@ object Sms {
     }
     private val main = Handler(Looper.getMainLooper())
 
+    /// What Android is asked for: texts, and the names of who wrote them.
+    val PERMISSIONS = arrayOf(
+        Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS,
+        Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_CONTACTS,
+    )
+
+    /// Reading and sending are both allowed.
+    fun ready(ctx: Context) = allowed(ctx) && canSend(ctx)
+
     /// Does this build ask for the SMS permissions at all (the "sms" flavor does)?
     @Suppress("DEPRECATION")
     fun declared(ctx: Context): Boolean = try {

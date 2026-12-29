@@ -899,11 +899,13 @@ class ComputersSettings extends StatelessWidget {
               id: 'notifications',
               icon: Ph.bellRinging,
               title: l.settingsPhoneNotifications,
-              caption: c.notificationAccessMissing
+              caption: !c.canMirror
+                  ? l.otherBuildSetting
+                  : c.notificationAccessMissing
                   ? l.settingsPhoneNotificationsAllow
                   : l.settingsPhoneNotificationsCaption,
               warn: c.notificationAccessMissing,
-              onTap: c.notificationAccessMissing
+              onTap: c.notificationAccessMissing || !c.canMirror
                   ? () => allowPhoneNotifications(context)
                   : null,
               trailing: Switch(

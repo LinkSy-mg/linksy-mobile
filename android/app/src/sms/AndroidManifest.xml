@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The "sms" build only: texting from a computer (docs/protocol.md §4.5). Android
+    <!-- The "sms" build only (the Play Protect APK): everything Play Protect blocks
+         installs for lives here, never in the main manifest: SMS and the notification
+         listener. Texting from a computer (docs/protocol.md §4.5): Android
          blocks sideloaded apps from asking for these until the user allows "restricted
          settings" for Linksy (App info, three-dot menu), and Play Protect's fraud
          protection may refuse to install an app that declares them, so the normal build
@@ -11,6 +13,18 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
 
     <application>
+        <!-- This phone's notifications on its computers (§4.5), once the user allows
+             Notification access and turns it on in Settings. Keep the class name: Android
+             remembers the access by it. -->
+        <service
+            android:name="app.linksy.PhoneNotifications"
+            android:exported="true"
+            android:label="Linksy"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
         <!-- Incoming texts, pushed to connected computers while the app runs. -->
         <receiver
             android:name="app.linksy.SmsReceiver"

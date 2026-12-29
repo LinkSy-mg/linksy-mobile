@@ -67,7 +67,8 @@ Future<void> main() async {
   final received = Directory('${paths.external ?? paths.support}/Received')
     ..createSync(recursive: true);
   final name = await LinksyPlatform.deviceName();
-  // The "sms" build also texts for computers: it asks for the SMS permissions.
+  // The "sms" build (the Play Protect APK) also shows notifications on
+  // computers and texts for them.
   final smsBuild = await LinksyPlatform.smsBuild();
 
   final service = ServiceInfoStore(File('${support.path}/service.json'));
@@ -135,6 +136,7 @@ Future<void> main() async {
   );
   controller.reduceMotion.value = controller.prefs['motion'] == 'less';
   controller.smsBuild = smsBuild;
+  controller.canMirror = smsBuild;
   await controller.start();
   runApp(LinksyApp(controller: controller));
 }

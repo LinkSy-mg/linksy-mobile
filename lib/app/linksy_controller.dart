@@ -1966,7 +1966,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Turned on here, and Android hasn't allowed it yet.
   bool get notificationAccessMissing =>
-      prefs['phone_notifications'] == 'on' && !notificationAccess;
+      canMirror && prefs['phone_notifications'] == 'on' && !notificationAccess;
 
   /// Android lets Linksy read notifications (Notification access).
   bool notificationAccess = false;
@@ -1977,7 +1977,29 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   int sdk = 0;
 
   /// Both: notifications go to the computers.
-  bool get mirroring => phoneNotifications && notificationAccess;
+  bool get mirroring => canMirror && phoneNotifications && notificationAccess;
+
+  /// This build can read notifications: the "sms" one (the Play Protect
+  /// APK). The normal one can't, or Play Protect blocks it in some countries.
+  bool canMirror = true;
+
+  /// Notifications went to the computers until an update to a normal build
+  /// without them: said once, when the app opens.
+  bool get noticesMoved =>
+      !canMirror &&
+      onboarded &&
+      phoneNotifications &&
+      (prefs['phone_notifications'] == 'on' || notificationAccessAsked) &&
+      prefs['notices_moved'] == null;
+
+  Future<void> noticesMovedShown() => _setPref('notices_moved', 'done');
+
+  /// The Play Protect APK is being installed from here: once it opens, it
+  /// goes straight to Android's Notification access (`false`: it did).
+  bool get switchedBuild => canMirror && prefs['notices_moved'] == 'switching';
+
+  Future<void> setSwitchingBuild(bool on) =>
+      _setPref('notices_moved', on ? 'switching' : 'done');
 
   /// Android's page for Notification access was opened once already: next
   /// time, the steps for a switch Android greys out come first.
@@ -2067,6 +2089,7 @@ class LinksyController extends ChangeNotifier with WidgetsBindingObserver {
   /// for these: until it's dismissed, or both are on.
   bool get turnOnCard =>
       _accessRead.isCompleted &&
+      canMirror &&
       onboarded &&
       prefs['turn_on_card'] == null &&
       !(mirroring && gallery);

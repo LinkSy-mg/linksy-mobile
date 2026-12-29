@@ -9,7 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../android"
 GRADLE=${GRADLE:-gradle}
 [ -f key.properties ] && { echo "SKIP: android/key.properties exists; move it away to run this check"; exit 2; }
-out=$("$GRADLE" --console=plain :app:packageRelease 2>&1); rc=$?
+out=$("$GRADLE" --console=plain :app:packageNormalRelease 2>&1); rc=$?
 if [ $rc -ne 0 ] && printf "%s\n" "$out" | grep -q "Refusing to sign a release with the debug key"; then
   echo "OK: release packaging refused without key.properties"
 else

@@ -3645,4 +3645,32 @@ class AppLocalizationsMg extends AppLocalizations {
   @override
   String get errorNeedsWifi =>
       'Miadana loatra ny Bluetooth amin\'izany. Ampiasao ny Wi-Fi iray ihany na ny tariby USB.';
+
+  @override
+  String get otherBuildMovedTitle =>
+      'Tsy ao amin\'ity version ity intsony ny fampandrenesana';
+
+  @override
+  String get otherBuildTitle => 'Mila ny version Play Protect ity';
+
+  @override
+  String get otherBuildBody =>
+      'Any amin\'ny firenena sasany, sakanan\'ny Google Play Protect ny fametrahana app afaka mamaky fampandrenesana na SMS, ka tsy manao izany intsony ity version an\'ny Linksy ity. Manao azy roa ny version Play Protect. Mipetraka eo ambonin\'ity izy ary mitazona ny fitaovanao sy ny fikirakiranao. Hangataka alalana hamaky ny fampandrenesana indray ny Android.';
+
+  @override
+  String get otherBuildInstall => 'Hametraka ny version Play Protect';
+
+  @override
+  String get otherBuildHelp => 'Raha sakanan\'ny Google';
+
+  @override
+  String get otherBuildKeep => 'Hitazona ity version ity';
+
+  @override
+  String get otherBuildAllow =>
+      'Avelao hametraka app i Linksy, dia andramo indray.';
+
+  @override
+  String get otherBuildSetting =>
+      'Tsy ao amin\'ity version an\'ny Linksy ity. Tsindrio mba haka ilay manana azy.';
 }

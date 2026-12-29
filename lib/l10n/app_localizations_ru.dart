@@ -3661,4 +3661,31 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errorNeedsWifi =>
       'Bluetooth слишком медленный для этого. Используйте одну сеть Wi-Fi или USB-кабель.';
+
+  @override
+  String get otherBuildMovedTitle => 'В этой версии больше нет уведомлений';
+
+  @override
+  String get otherBuildTitle => 'Для этого нужна версия Play Protect';
+
+  @override
+  String get otherBuildBody =>
+      'В некоторых странах Google Play Protect блокирует установку приложений, которые могут читать уведомления или SMS, поэтому эта версия Linksy больше этого не делает. Версия Play Protect умеет и то и другое. Она устанавливается поверх этой и сохраняет ваши устройства и настройки. Android снова попросит разрешить доступ к уведомлениям.';
+
+  @override
+  String get otherBuildInstall => 'Установить версию Play Protect';
+
+  @override
+  String get otherBuildHelp => 'Если Google её блокирует';
+
+  @override
+  String get otherBuildKeep => 'Оставить эту версию';
+
+  @override
+  String get otherBuildAllow =>
+      'Разрешите Linksy устанавливать приложения и попробуйте снова.';
+
+  @override
+  String get otherBuildSetting =>
+      'Этого нет в данной версии Linksy. Нажмите, чтобы получить нужную.';
 }

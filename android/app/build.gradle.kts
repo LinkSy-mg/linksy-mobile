@@ -49,9 +49,11 @@ android {
     }
 
     // Two builds of the same app (same package, so one installs over the other and keeps its
-    // pairings): "normal", and "sms", which also asks for the SMS permissions so a computer
-    // can read and send texts. Kept apart because those permissions get an install blocked
-    // by Play Protect in some countries. Build with `flutter build apk --flavor sms`; the app
+    // pairings): "normal", and "sms", which also has the notification listener and asks for
+    // the SMS permissions, so computers show notifications and read and send texts. Kept
+    // apart because declaring either gets an install blocked by Play Protect in some
+    // countries: their code and manifest entries belong in src/sms only, with stand-ins in
+    // src/normal. Build with `flutter build apk --flavor sms`; the app
     // finds out which one it is from its manifest (Sms.declared).
     flavorDimensions += "variant"
     productFlavors {
@@ -81,9 +83,13 @@ android {
 
 // Refuse to package a release without the release key, instead of silently
 // signing it with the debug key. Debug builds and tests are unaffected.
+// The flavors have a task each ("packageNormalRelease").
+val releasePackaging = listOf("", "Normal", "Sms").flatMap {
+    listOf("package${it}Release", "package${it}ReleaseBundle")
+}
 gradle.taskGraph.whenReady {
     val packaging = allTasks.any {
-        it.project == project && (it.name == "packageRelease" || it.name == "packageReleaseBundle")
+        it.project == project && it.name in releasePackaging
     }
     if (packaging) {
         val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")

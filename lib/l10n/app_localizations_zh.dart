@@ -3479,4 +3479,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorNeedsWifi => '蓝牙速度太慢，无法执行此操作。请使用同一 Wi-Fi 或 USB 数据线。';
+
+  @override
+  String get otherBuildMovedTitle => '此版本不再包含通知功能';
+
+  @override
+  String get otherBuildTitle => '这需要 Play Protect 版本';
+
+  @override
+  String get otherBuildBody =>
+      '在某些国家，Google Play Protect 会阻止安装能读取通知或短信的应用，因此这个版本的 Linksy 不再包含这些功能。Play Protect 版本两者都有。它会覆盖安装在当前版本之上，并保留你的设备和设置。Android 会再次请你允许通知使用权。';
+
+  @override
+  String get otherBuildInstall => '安装 Play Protect 版本';
+
+  @override
+  String get otherBuildHelp => '如果被 Google 阻止';
+
+  @override
+  String get otherBuildKeep => '保留此版本';
+
+  @override
+  String get otherBuildAllow => '请允许 Linksy 安装应用，然后重试。';
+
+  @override
+  String get otherBuildSetting => '此版本的 Linksy 不包含该功能。点按以获取包含它的版本。';
 }

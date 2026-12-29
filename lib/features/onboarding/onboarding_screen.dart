@@ -303,12 +303,14 @@ class _SetUpPageState extends State<_SetUpPage> with WidgetsBindingObserver {
             detail: t.onboardingCameraDetail,
             trailing: allow(_granted?.camera, 'camera'),
           ),
-          _Item(
-            icon: Ph.chatCircleText,
-            title: t.onboardingMessages,
-            detail: t.onboardingMessagesDetail,
-            trailing: turnOnRow(c.mirroring, 'notifications'),
-          ),
+          // Not in the normal build.
+          if (c.canMirror)
+            _Item(
+              icon: Ph.chatCircleText,
+              title: t.onboardingMessages,
+              detail: t.onboardingMessagesDetail,
+              trailing: turnOnRow(c.mirroring, 'notifications'),
+            ),
           _Item(
             icon: Ph.imagesSquare,
             title: t.settingsGallery,

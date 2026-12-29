@@ -32,21 +32,55 @@
 
 ## Install
 
-1. On the phone, open [linksy-releases](https://github.com/LinkSy-mg/linksy-releases#android) and download **Linksy for every phone**.
+### Which APK?
+
+There are two, and both are the full, official Linksy, except for what Google punishes.
+
+| | **Normal APK** | **Play Protect APK** |
+|---|---|---|
+| File | `linksy-X.Y.Z.apk` | `linksy-X.Y.Z-sms.apk` |
+| Installs | Should work on most phones | Google may block it in some countries |
+| Files, clipboard, screens, webcam, remote, deck and the rest | Yes | Yes |
+| Your phone's notifications on the computer, with replies | **No** | Yes |
+| Message conversations in the computer's Inbox | **No** | Yes |
+| Reading and sending SMS from the computer | **No** | Yes |
+| Contact names on those texts | **No** | Yes |
+
+**Not sure? Start with the normal APK.** You can switch at any time: both have the same version
+and signature, so one installs over the other and keeps your paired devices and settings.
+
+### Install it
+
+1. On the phone, open [linksy-releases](https://github.com/LinkSy-mg/linksy-releases#android) and
+   download the APK you picked.
 2. Open the file, allow installing from your browser once, and install.
 3. Install Linksy on your computer too, open it on both, and pair once: both screens show the same code.
 
-To update, install a newer APK the same way.
+To update, use Update Now in the app, or install a newer APK the same way.
 
 > [!IMPORTANT]
-> **If Play Protect blocks the install.** Linksy can show your phone's notifications on your
-> computer, so Google Play Protect may stop it with "App blocked to protect your device". To
-> install it:
-> 1. Open the Play Store, tap your picture, then **Play Protect**, then the gear at the top right.
-> 2. Turn off **Scan apps with Play Protect**.
-> 3. Install Linksy, then turn scanning back on.
->
-> Or install it from a computer with a cable: `adb install linksy.apk`.
+> **Did Google Play Protect block the Play Protect APK?** You have two choices:
+> - **Use the normal APK**, and give up the features it lacks.
+> - **[Install it from a computer with adb](docs/install-with-adb.md)**, and keep everything.
+
+### Why are there two? Because of Google.
+
+Linksy didn't want this, and nothing is wrong with your phone or with the app. **This is Google's
+doing, and only Google's.**
+
+Google Play Protect automatically blocks apps downloaded from a browser, a messaging app or a file
+manager if they can read notifications or SMS. It doesn't matter that the app is open about it,
+that your data goes only to your own computers, or that **you** chose to install it on a phone
+**you** paid for. Google decides, and you don't get a say.
+
+It gets worse. This happens only in some countries, and Google's own
+[documentation](https://developers.google.com/android/play-protect/warning-dev-guidance) doesn't
+say which: just "select markets". So we can't tell you in advance whether your phone will refuse
+the APK. Google won't tell us either.
+
+Showing your notifications on your own computer is a basic feature. Splitting the app in two is
+the price of Google treating its users as if they can't be trusted with their own phones. If it
+annoys you as much as it annoys us, [tell Google](https://support.google.com/googleplay/).
 
 ---
 
@@ -65,16 +99,13 @@ To update, install a newer APK the same way.
 - **10 languages** (English, French, Malagasy, Spanish, Portuguese, German, Italian,
   Russian, Chinese, Japanese), first-run setup, light/dark/system appearance.
 
-Not possible in a sideloaded app (see [`docs/android-app.md`](docs/android-app.md) §3): mirroring
-the phone's notifications or its media, remote control of the phone, watching its
-clipboard, background location.
+Not possible in a sideloaded app (see [`docs/android-app.md`](docs/android-app.md) §3): the
+phone's own media on the computer, remote control of the phone without the cable, watching its
+clipboard in the background, background location.
 
-**Texting from a computer** works in a second build, the "sms" APK (`linksy-X.Y.Z-sms.apk`): the
-same app and package, so it installs over the normal one and keeps its pairings, but it also asks
-for the SMS permissions. It is separate because those permissions can get an install blocked
-(Play Protect's fraud protection in some countries, and Android's "restricted settings"). See
-the setup steps in [`docs/android-app.md`](docs/android-app.md) §3.1. Build it with
-`flutter build apk --flavor sms`; a plain `flutter build apk` is the normal build.
+**The phone's notifications and texts on a computer** need the Play Protect APK
+([Which APK?](#which-apk)). Setup steps are in [`docs/android-app.md`](docs/android-app.md) §3.1.
+Build it with `flutter build apk --flavor sms`; a plain `flutter build apk` is the normal build.
 
 ---
 
@@ -116,8 +147,10 @@ for staying connected (lock when away, opt-in background), and starting at boot
 (`RECEIVE_BOOT_COMPLETED`, for "Start when the phone starts": after a restart Linksy comes
 back in the background with its quiet notification, never its screen, so computers see the
 phone without opening the app). No SMS, notification-listener,
-accessibility, background-location or storage permissions. Check a build with
-`aapt2 dump permissions <apk>` before releasing.
+accessibility or background-location permissions: SMS and the notification listener belong to the
+"sms" flavor only (`android/app/src/sms`, with stand-ins in `src/normal`). Check a build with
+`aapt2 dump xmltree --file AndroidManifest.xml <apk>` before releasing (the listener is a service,
+so `dump permissions` doesn't list it).
 
 The Rust library is built for size (`opt-level = "z"`, fat LTO) except the hot paths,
 QUIC, TLS and BLAKE3, which stay at `opt-level = 3`.
