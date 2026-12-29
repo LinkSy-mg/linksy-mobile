@@ -818,25 +818,18 @@ class MainActivity : FlutterActivity() {
     /// settings" blocks them for this install, so a refusal opens Linksy's app settings,
     /// where the three-dot menu allows them.
     private fun requestSms(result: MethodChannel.Result) {
-        if (granted(Manifest.permission.READ_SMS) && granted(Manifest.permission.SEND_SMS)) {
-            result.success(true)
-            return
-        }
+        if (Sms.ready(this)) return result.success(true)
+        // The normal build asks for none.
+        if (Sms.PERMISSIONS.isEmpty()) return result.success(false)
         pendingPermissions.remove(REQUEST_SMS)?.success(false)
         pendingPermissions[REQUEST_SMS] = result
-        requestPermissions(
-            arrayOf(
-                Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS,
-                Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_CONTACTS,
-            ),
-            REQUEST_SMS,
-        )
+        requestPermissions(Sms.PERMISSIONS, REQUEST_SMS)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQUEST_SMS) {
-            val ok = granted(Manifest.permission.READ_SMS) && granted(Manifest.permission.SEND_SMS)
+            val ok = Sms.ready(this)
             if (!ok) {
                 startActivity(
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)),

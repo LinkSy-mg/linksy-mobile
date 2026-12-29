@@ -3535,4 +3535,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorNeedsWifi => 'Bluetooth では遅すぎます。同じ Wi-Fi か USB ケーブルを使ってください。';
+
+  @override
+  String get otherBuildMovedTitle => 'このバージョンから通知機能がなくなりました';
+
+  @override
+  String get otherBuildTitle => 'Play Protect 版が必要です';
+
+  @override
+  String get otherBuildBody =>
+      '一部の国では、通知や SMS を読み取れるアプリのインストールを Google Play Protect がブロックします。そのため、このバージョンの Linksy ではこれらの機能を外しました。Play Protect 版では両方使えます。このアプリに上書きでインストールされ、デバイスと設定は残ります。通知へのアクセスは Android がもう一度確認します。';
+
+  @override
+  String get otherBuildInstall => 'Play Protect 版をインストール';
+
+  @override
+  String get otherBuildHelp => 'Google にブロックされた場合';
+
+  @override
+  String get otherBuildKeep => 'このバージョンを使い続ける';
+
+  @override
+  String get otherBuildAllow => 'Linksy にアプリのインストールを許可して、もう一度お試しください。';
+
+  @override
+  String get otherBuildSetting => 'このバージョンの Linksy にはありません。タップして対応版を入手します。';
 }

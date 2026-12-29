@@ -4,7 +4,12 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **The phone's notifications on the computer are now only in the Play Protect APK** (`linksy-X.Y.Z-sms.apk`). Google Play Protect blocks installing apps that can read notifications in some countries, so the normal APK no longer can. If you use them, Linksy offers to switch the first time it opens after this update: one tap, and your devices and settings stay. See [Which APK?](https://github.com/LinkSy-mg/linksy-mobile#which-apk)
+
 ### Added
+
+- **Switching to the Play Protect APK from inside Linksy.** From the message after the update, or Settings › With your computers › Show this phone's notifications. It downloads the APK, checks it and installs it over the normal one, then helps you allow notification access again.
 
 - **Sync Clipboard, the phone's side.** With Sync Clipboard turned on for this phone in Linksy on the computer (Linux 0.20.0 or later: the phone's page, then Settings), text you copy there lands on the phone without a message each time. Text you copy on the phone goes to the computer when you open Linksy, and from Copy to Computer. Android lets no app read the clipboard in the background, so it cannot go at the moment you copy. What a password manager copies as a secret is never sent by itself. The computer's page on the phone says whether the switch is on.
 - **A Send clipboard tile for Quick Settings.** One tap sends the text you just copied to the computers that have Sync Clipboard on, from any app, without opening Linksy. Add it from the Quick Settings editor.
@@ -12,8 +17,13 @@ All notable changes to Linksy for Android. Format: [Keep a Changelog](https://ke
 
 ### Changed
 
+- **The normal APK has no notification listener and no SMS code**, so it declares none of what Play Protect's documentation says it blocks. Everything of the kind is in the `-sms` APK, now called the Play Protect APK. The file name stays, so its updates keep working.
 - **Notifications arrive at once.** The link between the phone and a computer that gets its notifications now stays open while both are on the same network. It was closed after a minute of quiet, and the next notification had to find the computer again first. It comes back by itself after a drop or a change of network, and each notification is confirmed by the computer or sent again. Linksy's core is the one of Linux 0.21.0.
 - Send what you copy (Settings › Connection) sends only what was copied since it last sent, also after Linksy was closed, and leaves out what an app copied as a secret.
+
+### Security
+
+- The check that refuses to build a release without the release key works again. It stopped matching when the second APK was added in 0.3.13.
 
 ### Fixed
 

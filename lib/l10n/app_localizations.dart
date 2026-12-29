@@ -6035,6 +6035,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bluetooth is too slow for this. Use the same Wi-Fi or the USB cable.'**
   String get errorNeedsWifi;
+
+  /// Title of the sheet shown once after updating to the normal APK, which can no longer read notifications
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications left this version'**
+  String get otherBuildMovedTitle;
+
+  /// Title of the same sheet when opened from a switch the normal APK can't turn on
+  ///
+  /// In en, this message translates to:
+  /// **'This needs the Play Protect version'**
+  String get otherBuildTitle;
+
+  /// Why the normal APK can't, and what the other APK (the 'sms' build) does
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries, Google Play Protect blocks installing apps that can read notifications or texts, so this version of Linksy no longer does. The Play Protect version does both. It installs over this one and keeps your devices and settings. Android will ask you to allow notification access again.'**
+  String get otherBuildBody;
+
+  /// Button: downloads and installs the other APK
+  ///
+  /// In en, this message translates to:
+  /// **'Install the Play Protect Version'**
+  String get otherBuildInstall;
+
+  /// Button: opens the instructions for when Play Protect refuses the APK
+  ///
+  /// In en, this message translates to:
+  /// **'If Google Blocks It'**
+  String get otherBuildHelp;
+
+  /// Button: closes the sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Keep This Version'**
+  String get otherBuildKeep;
+
+  /// Android doesn't let Linksy install apps yet; its settings page was just opened
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Linksy to install apps, then try again.'**
+  String get otherBuildAllow;
+
+  /// Settings caption of this phone's notifications in the normal APK
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this version of Linksy. Tap to get the one that has it.'**
+  String get otherBuildSetting;
 }
 
 class _AppLocalizationsDelegate

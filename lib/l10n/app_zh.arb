@@ -986,5 +986,13 @@
   "settingsBluetoothDenied": "请允许 Linksy 使用“附近的设备”。",
   "settingsBluetoothUnpaired": "请先在 Android 的蓝牙设置中与电脑配对。",
   "commonConnectedByBluetooth": "已通过蓝牙连接",
-  "errorNeedsWifi": "蓝牙速度太慢，无法执行此操作。请使用同一 Wi-Fi 或 USB 数据线。"
+  "errorNeedsWifi": "蓝牙速度太慢，无法执行此操作。请使用同一 Wi-Fi 或 USB 数据线。",
+  "otherBuildMovedTitle": "此版本不再包含通知功能",
+  "otherBuildTitle": "这需要 Play Protect 版本",
+  "otherBuildBody": "在某些国家，Google Play Protect 会阻止安装能读取通知或短信的应用，因此这个版本的 Linksy 不再包含这些功能。Play Protect 版本两者都有。它会覆盖安装在当前版本之上，并保留你的设备和设置。Android 会再次请你允许通知使用权。",
+  "otherBuildInstall": "安装 Play Protect 版本",
+  "otherBuildHelp": "如果被 Google 阻止",
+  "otherBuildKeep": "保留此版本",
+  "otherBuildAllow": "请允许 Linksy 安装应用，然后重试。",
+  "otherBuildSetting": "此版本的 Linksy 不包含该功能。点按以获取包含它的版本。"
 }

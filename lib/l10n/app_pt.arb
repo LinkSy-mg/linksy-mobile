@@ -986,5 +986,13 @@
   "settingsBluetoothDenied": "Permita “Dispositivos por perto” para o Linksy.",
   "settingsBluetoothUnpaired": "Primeiro pareie o computador nas configurações de Bluetooth do Android.",
   "commonConnectedByBluetooth": "Conectado por Bluetooth",
-  "errorNeedsWifi": "O Bluetooth é lento demais para isso. Use o mesmo Wi-Fi ou o cabo USB."
+  "errorNeedsWifi": "O Bluetooth é lento demais para isso. Use o mesmo Wi-Fi ou o cabo USB.",
+  "otherBuildMovedTitle": "As notificações saíram desta versão",
+  "otherBuildTitle": "Isto precisa da versão Play Protect",
+  "otherBuildBody": "Em alguns países, o Google Play Protect bloqueia a instalação de apps que podem ler notificações ou SMS, por isso esta versão do Linksy já não o faz. A versão Play Protect faz as duas coisas. Ela é instalada por cima desta e mantém seus dispositivos e ajustes. O Android pedirá novamente o acesso às notificações.",
+  "otherBuildInstall": "Instalar a versão Play Protect",
+  "otherBuildHelp": "Se o Google bloquear",
+  "otherBuildKeep": "Manter esta versão",
+  "otherBuildAllow": "Permita que o Linksy instale apps e tente novamente.",
+  "otherBuildSetting": "Não está nesta versão do Linksy. Toque para obter a que tem."
 }

@@ -12,6 +12,7 @@ import '../features/phones/install_sheet.dart';
 import '../features/pairing/pairing_flows.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/ring/ring_screen.dart';
+import '../features/settings/phone_notifications.dart';
 import '../features/settings/turn_on.dart';
 import '../features/share/share_sheet.dart';
 import '../features/sharing/display_screen.dart';
@@ -19,6 +20,7 @@ import '../features/sharing/sharing.dart';
 import '../features/sms/sms_ask.dart';
 import '../features/sharing/webcam_screen.dart';
 import '../features/transfer/incoming_sheet.dart';
+import '../features/update/other_build.dart';
 import '../ui/icons.dart';
 import '../ui/l10n.dart';
 import '../ui/sig.dart';
@@ -90,7 +92,27 @@ class _LinksyAppState extends State<LinksyApp> {
         );
       });
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _whatsNew());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _opened());
+  }
+
+  /// What an update has to say, one after the other.
+  Future<void> _opened() async {
+    await _whatsNew();
+    final c = widget.controller;
+    if (c.noticesMoved) {
+      final context = _navigator.currentContext;
+      if (context == null || !context.mounted) return;
+      await c.noticesMovedShown();
+      if (context.mounted) await showOtherBuild(context, moved: true);
+    } else if (c.switchedBuild) {
+      // The Play Protect APK was just installed for this: Android wants its
+      // Notification access given to it again.
+      await c.setSwitchingBuild(false);
+      await c.accessRead;
+      final context = _navigator.currentContext;
+      if (context == null || !context.mounted || c.mirroring) return;
+      await allowPhoneNotifications(context);
+    }
   }
 
   /// The first time a new version opens: what it brings.

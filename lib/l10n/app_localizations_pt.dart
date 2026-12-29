@@ -3628,4 +3628,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorNeedsWifi =>
       'O Bluetooth é lento demais para isso. Use o mesmo Wi-Fi ou o cabo USB.';
+
+  @override
+  String get otherBuildMovedTitle => 'As notificações saíram desta versão';
+
+  @override
+  String get otherBuildTitle => 'Isto precisa da versão Play Protect';
+
+  @override
+  String get otherBuildBody =>
+      'Em alguns países, o Google Play Protect bloqueia a instalação de apps que podem ler notificações ou SMS, por isso esta versão do Linksy já não o faz. A versão Play Protect faz as duas coisas. Ela é instalada por cima desta e mantém seus dispositivos e ajustes. O Android pedirá novamente o acesso às notificações.';
+
+  @override
+  String get otherBuildInstall => 'Instalar a versão Play Protect';
+
+  @override
+  String get otherBuildHelp => 'Se o Google bloquear';
+
+  @override
+  String get otherBuildKeep => 'Manter esta versão';
+
+  @override
+  String get otherBuildAllow =>
+      'Permita que o Linksy instale apps e tente novamente.';
+
+  @override
+  String get otherBuildSetting =>
+      'Não está nesta versão do Linksy. Toque para obter a que tem.';
 }

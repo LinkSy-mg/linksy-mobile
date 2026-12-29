@@ -4472,5 +4472,37 @@
   "errorNeedsWifi": "Bluetooth is too slow for this. Use the same Wi-Fi or the USB cable.",
   "@errorNeedsWifi": {
     "description": "Error: a screen, camera or microphone asked for over Bluetooth"
+  },
+  "otherBuildMovedTitle": "Notifications left this version",
+  "@otherBuildMovedTitle": {
+    "description": "Title of the sheet shown once after updating to the normal APK, which can no longer read notifications"
+  },
+  "otherBuildTitle": "This needs the Play Protect version",
+  "@otherBuildTitle": {
+    "description": "Title of the same sheet when opened from a switch the normal APK can't turn on"
+  },
+  "otherBuildBody": "In some countries, Google Play Protect blocks installing apps that can read notifications or texts, so this version of Linksy no longer does. The Play Protect version does both. It installs over this one and keeps your devices and settings. Android will ask you to allow notification access again.",
+  "@otherBuildBody": {
+    "description": "Why the normal APK can't, and what the other APK (the 'sms' build) does"
+  },
+  "otherBuildInstall": "Install the Play Protect Version",
+  "@otherBuildInstall": {
+    "description": "Button: downloads and installs the other APK"
+  },
+  "otherBuildHelp": "If Google Blocks It",
+  "@otherBuildHelp": {
+    "description": "Button: opens the instructions for when Play Protect refuses the APK"
+  },
+  "otherBuildKeep": "Keep This Version",
+  "@otherBuildKeep": {
+    "description": "Button: closes the sheet"
+  },
+  "otherBuildAllow": "Allow Linksy to install apps, then try again.",
+  "@otherBuildAllow": {
+    "description": "Android doesn't let Linksy install apps yet; its settings page was just opened"
+  },
+  "otherBuildSetting": "Not in this version of Linksy. Tap to get the one that has it.",
+  "@otherBuildSetting": {
+    "description": "Settings caption of this phone's notifications in the normal APK"
   }
 }
